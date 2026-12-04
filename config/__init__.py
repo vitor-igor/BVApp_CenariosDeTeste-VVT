@@ -2,7 +2,7 @@ from flask import Flask
 
 
 def create_app(test_config=None):
-    app = Flask(__name__)
+    app = Flask(__name__, static_folder="../static", static_url_path="/static")
 
     app.config.from_object("config.settings.Config")
 

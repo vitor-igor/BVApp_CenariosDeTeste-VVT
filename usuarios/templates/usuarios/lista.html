@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Gestão de usuários</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
 </head>
 <body>
     <main>
@@ -15,28 +16,32 @@
             {% endfor %}
         {% endwith %}
 
-        <a href="{{ url_for('usuarios.pagina_novo_usuario') }}">
+        <a class="primary-link" href="{{ url_for('usuarios.pagina_novo_usuario') }}">
             Cadastrar usuário
         </a>
 
-        <form method="GET" action="{{ url_for('usuarios.consultar_usuarios') }}">
+        <form class="user-filters" method="GET" action="{{ url_for('usuarios.consultar_usuarios') }}">
+            <div class="filter-field">
             <label for="q">Pesquisar por nome ou e-mail:</label>
             <input type="search" id="q" name="q" value="{{ termo }}">
-
+            </div>
+            <div class="filter-field">
             <label for="filtro-status">Status:</label>
             <select id="filtro-status" name="status">
                 <option value="">Todos</option>
                 <option value="ATIVO" {% if status == "ATIVO" %}selected{% endif %}>Ativo</option>
                 <option value="INATIVO" {% if status == "INATIVO" %}selected{% endif %}>Inativo</option>
             </select>
-
+            </div>
+            <div class="filter-field">
             <label for="filtro-cooperado">Cooperado associado:</label>
             <select id="filtro-cooperado" name="cooperado">
                 <option value="">Todos</option>
                 <option value="sim" {% if cooperado == "sim" %}selected{% endif %}>Sim</option>
                 <option value="nao" {% if cooperado == "nao" %}selected{% endif %}>Não</option>
             </select>
-
+            </div>
+            <div class="filter-field">
             <label for="filtro-perfil">Perfil associado:</label>
             <select id="filtro-perfil" name="perfil">
                 <option value="">Todos</option>
@@ -44,24 +49,27 @@
                     <option value="{{ item.id }}" {% if perfil == item.id|string %}selected{% endif %}>{{ item.nome }}</option>
                 {% endfor %}
             </select>
-
+            </div>
+            <div class="filter-field">
             <label for="ordenar-por">Ordenar por:</label>
             <select id="ordenar-por" name="ordenar_por">
                 <option value="">Ordem atual</option>
                 <option value="nome" {% if ordenar_por == "nome" %}selected{% endif %}>Nome</option>
                 <option value="email" {% if ordenar_por == "email" %}selected{% endif %}>E-mail</option>
             </select>
-
+            </div>
+            <div class="filter-field">
             <label for="ordem">Direção:</label>
             <select id="ordem" name="ordem">
                 <option value="asc" {% if ordem == "asc" %}selected{% endif %}>Crescente</option>
                 <option value="desc" {% if ordem == "desc" %}selected{% endif %}>Decrescente</option>
             </select>
-
-            <button type="submit">Pesquisar e filtrar</button>
+            </div>
+            <button class="filter-submit" type="submit">Pesquisar e filtrar</button>
         </form>
 
-        <table>
+        <div class="table-scroll">
+        <table class="users-table">
             <thead>
                 <tr>
                     <th>Nome</th>
@@ -74,8 +82,8 @@
             <tbody>
                 {% for usuario in usuarios %}
                     <tr data-usuario-id="{{ usuario.id }}">
-                        <td>{{ usuario.nome }}</td>
-                        <td>{{ usuario.email }}</td>
+                        <td class="user-name">{{ usuario.nome }}</td>
+                        <td class="user-email">{{ usuario.email }}</td>
                         <td>
                             {% if usuario.status == "ATIVO" %}
                                 Ativo
@@ -85,6 +93,7 @@
                         </td>
                         <td>{{ usuario.perfis | join(", ") }}</td>
                         <td>
+                            <div class="user-actions-links">
                             <a
                                 href="{{ url_for('usuarios.editar_usuario', usuario_id=usuario.id) }}"
                                 data-acao="editar"
@@ -101,6 +110,7 @@
                             >
                                 Gerenciar perfis
                             </a>
+                            </div>
 
                             <form
                                 method="POST"
@@ -146,6 +156,7 @@
                 {% endfor %}
             </tbody>
         </table>
+        </div>
     </main>
 </body>
 </html>
