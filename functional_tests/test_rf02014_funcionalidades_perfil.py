@@ -279,6 +279,26 @@ class FuncionalidadesPerfilFuncionalTest(unittest.TestCase):
         self.assertEqual(self._resumo("removed"), "1")
         self.assertIn("As alterações ainda não foram salvas", self.navegador.find_element(By.TAG_NAME, "body").text)
 
+    def test_menu_separa_gestao_de_perfis_e_selecao_para_configurar(self):
+        self.navegador.get(f"{self.url_base}/inicio/")
+        links = {
+            link.text: link.get_attribute("href")
+            for link in self.navegador.find_elements(By.CSS_SELECTOR, "main section a")
+        }
+        self.assertTrue(links["Gestão de perfis"].endswith("/perfis/"))
+        self.assertTrue(links["Configurar funcionalidades"].endswith("/perfis/configurar-funcionalidades/"))
+        self.assertNotEqual(links["Gestão de perfis"], links["Configurar funcionalidades"])
+
+        self.navegador.get(links["Configurar funcionalidades"])
+        self.assertEqual(self.navegador.find_element(By.TAG_NAME, "h1").text, "Selecionar perfil")
+        row = self.navegador.find_element(By.CSS_SELECTOR, 'tr[data-perfil-id="perfil-teste"]')
+        self.assertIn("PERFIL_TESTE_VVT", row.text)
+        self.assertIn("Ativo", row.text)
+        self.assertIn("2", row.text)
+        row.find_element(By.CSS_SELECTOR, 'a[data-acao="funcionalidades"]').click()
+        self.assertIn("/perfis/perfil-teste/funcionalidades/", self.navegador.current_url)
+        self.assertIn("PERFIL_TESTE_VVT", self.navegador.find_element(By.TAG_NAME, "body").text)
+
     def _abrir_configuracao(self):
         self.navegador.get(f"{self.url_base}/perfis/")
         linha = self.navegador.find_element(By.CSS_SELECTOR, 'tr[data-perfil-id="perfil-teste"]')

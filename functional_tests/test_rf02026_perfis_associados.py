@@ -7,7 +7,7 @@ from threading import Thread
 from selenium import webdriver
 from selenium.webdriver.chrome.options import Options as ChromeOptions
 from selenium.webdriver.common.by import By
-from selenium.webdriver.support.ui import Select, WebDriverWait
+from selenium.webdriver.support.ui import WebDriverWait
 from werkzeug.serving import make_server
 
 from config import create_app
@@ -53,6 +53,7 @@ class PerfisAssociadosFuncionalTest(unittest.TestCase):
             {
                 "id": "perfil-admin",
                 "nome": "Administrador do sistema",
+                "descricao": "Acesso administrativo completo.",
                 "status": "ATIVO",
                 "excluido": False,
                 "funcionalidades": ["rf02025-gestao-usuarios", "rf02026-perfis-associados", "rf02013-gestao-perfis", "rf02014-configurar-funcionalidades", "rf02027-meus-dados", "rf02028-alterar-senha", "rf02029-meu-painel"],
@@ -60,12 +61,14 @@ class PerfisAssociadosFuncionalTest(unittest.TestCase):
             {
                 "id": "perfil-fin",
                 "nome": "Financeiro",
+                "descricao": "Acesso às atividades financeiras.",
                 "status": "ATIVO",
                 "excluido": False,
             },
             {
                 "id": "perfil-gestor",
                 "nome": "Gestor",
+                "descricao": "Gerenciamento de usuários.",
                 "status": "ATIVO",
                 "excluido": False,
                 "funcionalidades": ["rf02025-gestao-usuarios", "rf02026-perfis-associados", "rf02027-meus-dados", "rf02028-alterar-senha", "rf02029-meu-painel"],
@@ -172,13 +175,15 @@ class PerfisAssociadosFuncionalTest(unittest.TestCase):
 
         links[0].click()
 
-        seletor = Select(
-            self.navegador.find_element(By.NAME, "perfis")
-        )
-
+        texto = self.navegador.find_element(By.TAG_NAME, "body").text
+        self.assertIn("Gerenciar perfis associados", texto)
+        self.assertIn("Conta Alvo", texto)
+        self.assertIn("conta.alvo@example.com", texto)
+        self.assertIn("Acesso administrativo completo.", texto)
+        self.assertIn("Acesso às atividades financeiras.", texto)
         valores_disponiveis = [
-            opcao.get_attribute("value")
-            for opcao in seletor.options
+            checkbox.get_attribute("value")
+            for checkbox in self.navegador.find_elements(By.NAME, "perfis")
         ]
 
         self.assertEqual(
@@ -187,14 +192,19 @@ class PerfisAssociadosFuncionalTest(unittest.TestCase):
             "CT004 [RN2]: somente perfis ativos devem ser apresentados.",
         )
 
-        self.assertEqual(
-            seletor.all_selected_options[0].get_attribute("value"),
-            "perfil-admin",
-        )
-
-        seletor.deselect_all()
-        seletor.select_by_value("perfil-fin")
-        seletor.select_by_value("perfil-gestor")
+        self.assertEqual(self._estado("perfil-admin"), "Já associado")
+        self.assertEqual(self._estado("perfil-fin"), "Disponível")
+        self.assertEqual(self._resumo("current"), "1")
+        self.assertEqual(self._resumo("selected"), "1")
+        self._checkbox("perfil-admin").click()
+        self._checkbox("perfil-fin").click()
+        self._checkbox("perfil-gestor").click()
+        self.assertEqual(self._estado("perfil-admin"), "Será removido")
+        self.assertEqual(self._estado("perfil-fin"), "Será associado")
+        self.assertEqual(self._resumo("current"), "1")
+        self.assertEqual(self._resumo("selected"), "2")
+        self.assertEqual(self._resumo("removed"), "1")
+        self.assertIn("não serão salvas", self.navegador.find_element(By.TAG_NAME, "body").text)
 
         self.navegador.find_element(
             By.CSS_SELECTOR,
@@ -210,13 +220,9 @@ class PerfisAssociadosFuncionalTest(unittest.TestCase):
 
         self.assertTrue(mensagem.is_displayed())
 
-        seletor = Select(
-            self.navegador.find_element(By.NAME, "perfis")
-        )
-
         selecionados = [
-            opcao.get_attribute("value")
-            for opcao in seletor.all_selected_options
+            checkbox.get_attribute("value")
+            for checkbox in self.navegador.find_elements(By.CSS_SELECTOR, 'input[name="perfis"]:checked')
         ]
 
         self.assertEqual(
@@ -237,6 +243,31 @@ class PerfisAssociadosFuncionalTest(unittest.TestCase):
             ["perfil-fin", "perfil-gestor"],
         )
         self.assertEqual(usuario["token_version"], 1)
+
+    def test_indicadores_de_perfis_atualizam_antes_do_salvamento(self):
+        self.navegador.get(f"{self.url_base}/usuarios/?q=conta.alvo@example.com")
+        self.navegador.find_element(
+            By.CSS_SELECTOR,
+            'tr[data-usuario-id="usuario-alvo"] a[data-acao="perfis"]',
+        ).click()
+
+        self._checkbox("perfil-fin").click()
+        self.assertEqual(self._estado("perfil-fin"), "Será associado")
+        self.assertEqual(self._resumo("selected"), "2")
+        self._checkbox("perfil-admin").click()
+        self.assertEqual(self._estado("perfil-admin"), "Será removido")
+        self.assertEqual(self._resumo("removed"), "1")
+        self.assertEqual(self._resumo("selected"), "1")
+
+    def _checkbox(self, profile_id):
+        return self.navegador.find_element(By.CSS_SELECTOR, f'input[name="perfis"][value="{profile_id}"]')
+
+    def _estado(self, profile_id):
+        status = self.navegador.find_element(By.CSS_SELECTOR, f'[data-profile-id="{profile_id}"] [data-profile-status]')
+        return status.find_element(By.CSS_SELECTOR, "[data-status-text]").text
+
+    def _resumo(self, key):
+        return self.navegador.find_element(By.CSS_SELECTOR, f'[data-summary="{key}"]').text
 
 
 if __name__ == "__main__":
