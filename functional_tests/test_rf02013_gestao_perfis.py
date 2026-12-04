@@ -27,7 +27,7 @@ class GestaoPerfisFuncionalTest(unittest.TestCase):
                 "nome": "Administrador do sistema",
                 "status": "ATIVO",
                 "excluido": False,
-                "funcionalidades": [],
+                "funcionalidades": ["rf02025-gestao-usuarios", "rf02026-perfis-associados", "rf02013-gestao-perfis", "rf02014-configurar-funcionalidades", "rf02027-meus-dados", "rf02028-alterar-senha", "rf02029-meu-painel"],
             }], ensure_ascii=False, indent=4),
             encoding="utf-8",
         )
@@ -84,7 +84,7 @@ class GestaoPerfisFuncionalTest(unittest.TestCase):
                 "nome": "Administrador do sistema",
                 "status": "ATIVO",
                 "excluido": False,
-                "funcionalidades": [],
+                "funcionalidades": ["rf02025-gestao-usuarios", "rf02026-perfis-associados", "rf02013-gestao-perfis", "rf02014-configurar-funcionalidades", "rf02027-meus-dados", "rf02028-alterar-senha", "rf02029-meu-painel"],
             }], ensure_ascii=False, indent=4),
             encoding="utf-8",
         )

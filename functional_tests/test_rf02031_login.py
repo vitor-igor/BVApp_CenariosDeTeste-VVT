@@ -75,14 +75,14 @@ class LoginFuncionalTest(unittest.TestCase):
                 "nome": "Gestor",
                 "status": "ATIVO",
                 "excluido": False,
-                "funcionalidades": ["func-a", "func-b"],
+                "funcionalidades": ["rf02027-meus-dados", "rf02028-alterar-senha"],
             }
         ]
 
         funcionalidades = [
-            {"id": "func-a", "nome": "Funcionalidade A"},
-            {"id": "func-b", "nome": "Funcionalidade B"},
-            {"id": "func-c", "nome": "Funcionalidade C"},
+            {"id": "rf02027-meus-dados", "nome": "Funcionalidade A"},
+            {"id": "rf02028-alterar-senha", "nome": "Funcionalidade B"},
+            {"id": "rf02029-meu-painel", "nome": "Funcionalidade C"},
         ]
 
         (self.data_dir / "usuarios.json").write_text(

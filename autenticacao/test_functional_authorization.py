@@ -63,6 +63,17 @@ class AutorizacaoPorFuncionalidadeTest(unittest.TestCase):
         self.assertEqual(self.client.get("/usuarios/").status_code, 403)
         self.assertEqual(self.client.post("/usuarios/novo/", data={}).status_code, 403)
 
+    def test_manager_cannot_assign_administrator_profile(self):
+        self.login_session("gestor")
+        response = self.client.post(
+            "/usuarios/coop/perfis/",
+            data={"perfis": ["admin"]},
+        )
+        self.assertEqual(response.status_code, 403)
+        users = json.loads((self.data_dir / "usuarios.json").read_text())
+        coop = next(user for user in users if user["id"] == "coop")
+        self.assertEqual(coop["perfis"], ["coop"])
+
     def test_personal_routes_require_their_feature_immediately(self):
         self.login_session("coop")
         self.assertEqual(self.client.get("/painel/").status_code, 200)

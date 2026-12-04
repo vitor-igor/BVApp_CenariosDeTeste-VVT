@@ -84,14 +84,14 @@ class DadosCadastraisTest(unittest.TestCase):
                 "nome": "Administrador",
                 "descricao": "Perfil de teste.",
                 "status": "ATIVO",
-                "funcionalidades": ["func-a"],
+                "funcionalidades": ["rf02027-meus-dados"],
                 "excluido": False,
             }
         ]
 
         funcionalidades = [
             {
-                "id": "func-a",
+                "id": "rf02027-meus-dados",
                 "nome": "Funcionalidade A",
                 "descricao": "Funcionalidade de teste.",
             }

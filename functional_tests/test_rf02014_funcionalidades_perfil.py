@@ -59,13 +59,13 @@ class FuncionalidadesPerfilFuncionalTest(unittest.TestCase):
             "descricao": "Perfil utilizado nos testes.",
             "status": "ATIVO",
             "excluido": False,
-            "funcionalidades": ["func-a", "func-b"],
+            "funcionalidades": ["rf02013-gestao-perfis", "rf02014-configurar-funcionalidades"],
         }
 
         funcionalidades = [
-            {"id": "func-a", "nome": "Funcionalidade A"},
-            {"id": "func-b", "nome": "Funcionalidade B"},
-            {"id": "func-c", "nome": "Funcionalidade C"},
+            {"id": "rf02013-gestao-perfis", "nome": "Funcionalidade A"},
+            {"id": "rf02014-configurar-funcionalidades", "nome": "Funcionalidade B"},
+            {"id": "rf02025-gestao-usuarios", "nome": "Funcionalidade C"},
         ]
 
         (self.data_dir / "perfis.json").write_text(
@@ -75,7 +75,7 @@ class FuncionalidadesPerfilFuncionalTest(unittest.TestCase):
                     "nome": "Administrador do sistema",
                     "status": "ATIVO",
                     "excluido": False,
-                    "funcionalidades": [],
+                    "funcionalidades": ["rf02025-gestao-usuarios", "rf02026-perfis-associados", "rf02013-gestao-perfis", "rf02014-configurar-funcionalidades", "rf02027-meus-dados", "rf02028-alterar-senha", "rf02029-meu-painel"],
                 }],
                 ensure_ascii=False,
                 indent=4,
@@ -185,7 +185,7 @@ class FuncionalidadesPerfilFuncionalTest(unittest.TestCase):
 
         self.assertEqual(
             selecionados,
-            ["func-a", "func-b"],
+            ["rf02013-gestao-perfis", "rf02014-configurar-funcionalidades"],
         )
 
         # Primeira confirmação: A+B.
@@ -226,13 +226,13 @@ class FuncionalidadesPerfilFuncionalTest(unittest.TestCase):
 
         self.assertEqual(
             selecionados,
-            ["func-a", "func-b"],
+            ["rf02013-gestao-perfis", "rf02014-configurar-funcionalidades"],
         )
 
         # Segunda configuração: substituir A+B por B+C.
         seletor.deselect_all()
-        seletor.select_by_value("func-b")
-        seletor.select_by_value("func-c")
+        seletor.select_by_value("rf02014-configurar-funcionalidades")
+        seletor.select_by_value("rf02025-gestao-usuarios")
 
         self.navegador.find_element(
             By.CSS_SELECTOR,
@@ -272,7 +272,7 @@ class FuncionalidadesPerfilFuncionalTest(unittest.TestCase):
 
         self.assertEqual(
             selecionados,
-            ["func-b", "func-c"],
+            ["rf02014-configurar-funcionalidades", "rf02025-gestao-usuarios"],
         )
 
         # Confirma também diretamente no JSON.
@@ -284,11 +284,11 @@ class FuncionalidadesPerfilFuncionalTest(unittest.TestCase):
 
         self.assertEqual(
             perfis[0]["funcionalidades"],
-            ["func-b", "func-c"],
+            ["rf02014-configurar-funcionalidades", "rf02025-gestao-usuarios"],
         )
 
         self.assertNotIn(
-            "func-a",
+            "rf02013-gestao-perfis",
             perfis[0]["funcionalidades"],
         )
 

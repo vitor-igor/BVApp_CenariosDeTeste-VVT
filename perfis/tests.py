@@ -39,7 +39,7 @@ class GestaoPerfisTest(unittest.TestCase):
                 "nome": "Administrador do sistema",
                 "status": "ATIVO",
                 "excluido": False,
-                "funcionalidades": [],
+                "funcionalidades": ["rf02025-gestao-usuarios", "rf02026-perfis-associados", "rf02013-gestao-perfis", "rf02014-configurar-funcionalidades", "rf02027-meus-dados", "rf02028-alterar-senha", "rf02029-meu-painel"],
             })
         self.arquivo_perfis.write_text(
             json.dumps(perfis, ensure_ascii=False, indent=4),

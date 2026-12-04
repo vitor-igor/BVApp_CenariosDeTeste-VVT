@@ -26,14 +26,14 @@ class FuncionalidadesPerfilTest(unittest.TestCase):
                 "descricao": "Perfil utilizado nos testes.",
                 "status": "ATIVO",
                 "excluido": False,
-                "funcionalidades": ["func-a", "func-b"],
+                "funcionalidades": ["rf02013-gestao-perfis", "rf02014-configurar-funcionalidades"],
             },
             {
                 "id": "perfil-admin",
                 "nome": "Administrador do sistema",
                 "status": "ATIVO",
                 "excluido": False,
-                "funcionalidades": [],
+                "funcionalidades": ["rf02025-gestao-usuarios", "rf02026-perfis-associados", "rf02013-gestao-perfis", "rf02014-configurar-funcionalidades", "rf02027-meus-dados", "rf02028-alterar-senha", "rf02029-meu-painel"],
             },
         ])
         self._salvar(self.data_dir / "usuarios.json", [{
@@ -48,9 +48,9 @@ class FuncionalidadesPerfilTest(unittest.TestCase):
         }])
 
         self._salvar(self.arquivo_funcionalidades, [
-            {"id": "func-a", "nome": "Funcionalidade A"},
-            {"id": "func-b", "nome": "Funcionalidade B"},
-            {"id": "func-c", "nome": "Funcionalidade C"},
+            {"id": "rf02013-gestao-perfis", "nome": "Funcionalidade A"},
+            {"id": "rf02014-configurar-funcionalidades", "nome": "Funcionalidade B"},
+            {"id": "rf02025-gestao-usuarios", "nome": "Funcionalidade C"},
         ])
 
         self.app = create_app({
@@ -95,7 +95,7 @@ class FuncionalidadesPerfilTest(unittest.TestCase):
 
         html = resposta.get_data(as_text=True)
 
-        for funcionalidade in ("func-a", "func-b", "func-c"):
+        for funcionalidade in ("rf02013-gestao-perfis", "rf02014-configurar-funcionalidades", "rf02025-gestao-usuarios"):
             self.assertIn(
                 f'value="{funcionalidade}"',
                 html,
@@ -103,11 +103,11 @@ class FuncionalidadesPerfilTest(unittest.TestCase):
 
         self.assertRegex(
             html,
-            r'<option[^>]*value="func-a"[^>]*selected',
+            r'<option[^>]*value="rf02013-gestao-perfis"[^>]*selected',
         )
         self.assertRegex(
             html,
-            r'<option[^>]*value="func-b"[^>]*selected',
+            r'<option[^>]*value="rf02014-configurar-funcionalidades"[^>]*selected',
         )
 
     def test_salvar_e_substituir_selecao_integralmente(self):
@@ -123,18 +123,18 @@ class FuncionalidadesPerfilTest(unittest.TestCase):
 
         primeira_resposta = self.cliente.post(
             "/perfis/perfil-teste/funcionalidades/",
-            data={"funcionalidades": ["func-a", "func-b"]},
+            data={"funcionalidades": ["rf02013-gestao-perfis", "rf02014-configurar-funcionalidades"]},
         )
 
         self.assertEqual(primeira_resposta.status_code, 302)
         self.assertEqual(
             self._ler_perfis()[0]["funcionalidades"],
-            ["func-a", "func-b"],
+            ["rf02013-gestao-perfis", "rf02014-configurar-funcionalidades"],
         )
 
         segunda_resposta = self.cliente.post(
             "/perfis/perfil-teste/funcionalidades/",
-            data={"funcionalidades": ["func-b", "func-c"]},
+            data={"funcionalidades": ["rf02014-configurar-funcionalidades", "rf02025-gestao-usuarios"]},
         )
 
         self.assertEqual(segunda_resposta.status_code, 302)
@@ -143,9 +143,9 @@ class FuncionalidadesPerfilTest(unittest.TestCase):
 
         self.assertEqual(
             perfil["funcionalidades"],
-            ["func-b", "func-c"],
+            ["rf02014-configurar-funcionalidades", "rf02025-gestao-usuarios"],
         )
-        self.assertNotIn("func-a", perfil["funcionalidades"])
+        self.assertNotIn("rf02013-gestao-perfis", perfil["funcionalidades"])
 
         consulta = self.cliente.get(
             "/perfis/perfil-teste/funcionalidades/"
@@ -155,15 +155,15 @@ class FuncionalidadesPerfilTest(unittest.TestCase):
 
         self.assertRegex(
             html,
-            r'<option[^>]*value="func-b"[^>]*selected',
+            r'<option[^>]*value="rf02014-configurar-funcionalidades"[^>]*selected',
         )
         self.assertRegex(
             html,
-            r'<option[^>]*value="func-c"[^>]*selected',
+            r'<option[^>]*value="rf02025-gestao-usuarios"[^>]*selected',
         )
         self.assertNotRegex(
             html,
-            r'<option[^>]*value="func-a"[^>]*selected',
+            r'<option[^>]*value="rf02013-gestao-perfis"[^>]*selected',
         )
 
     def test_recusar_funcionalidade_inexistente(self):
@@ -176,14 +176,14 @@ class FuncionalidadesPerfilTest(unittest.TestCase):
 
         resposta = self.cliente.post(
             "/perfis/perfil-teste/funcionalidades/",
-            data={"funcionalidades": ["func-a", "func-inexistente"]},
+            data={"funcionalidades": ["rf02013-gestao-perfis", "func-inexistente"]},
         )
 
         self.assertEqual(resposta.status_code, 400)
 
         self.assertEqual(
             self._ler_perfis()[0]["funcionalidades"],
-            ["func-a", "func-b"],
+            ["rf02013-gestao-perfis", "rf02014-configurar-funcionalidades"],
         )
 
     def test_preservar_configuracao_anterior_em_falha_de_persistencia(self):
@@ -202,14 +202,14 @@ class FuncionalidadesPerfilTest(unittest.TestCase):
         ):
             resposta = self.cliente.post(
                 "/perfis/perfil-teste/funcionalidades/",
-                data={"funcionalidades": ["func-b", "func-c"]},
+                data={"funcionalidades": ["rf02014-configurar-funcionalidades", "rf02025-gestao-usuarios"]},
             )
 
         self.assertEqual(resposta.status_code, 500)
 
         self.assertEqual(
             self._ler_perfis()[0]["funcionalidades"],
-            ["func-a", "func-b"],
+            ["rf02013-gestao-perfis", "rf02014-configurar-funcionalidades"],
         )
 
 

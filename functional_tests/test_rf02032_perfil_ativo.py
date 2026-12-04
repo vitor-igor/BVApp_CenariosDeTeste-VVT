@@ -88,7 +88,7 @@ class PerfilAtivoFuncionalTest(unittest.TestCase):
                 "nome": "Administrador",
                 "descricao": "Perfil inicial do usuário.",
                 "status": "ATIVO",
-                "funcionalidades": ["func-a"],
+                "funcionalidades": ["rf02027-meus-dados"],
                 "excluido": False,
             },
             {
@@ -96,7 +96,7 @@ class PerfilAtivoFuncionalTest(unittest.TestCase):
                 "nome": "Financeiro",
                 "descricao": "Segundo perfil ativo.",
                 "status": "ATIVO",
-                "funcionalidades": ["func-b"],
+                "funcionalidades": ["rf02028-alterar-senha"],
                 "excluido": False,
             },
             {
@@ -104,7 +104,7 @@ class PerfilAtivoFuncionalTest(unittest.TestCase):
                 "nome": "Perfil Inativo",
                 "descricao": "Perfil inativo associado.",
                 "status": "INATIVO",
-                "funcionalidades": ["func-c"],
+                "funcionalidades": ["rf02029-meu-painel"],
                 "excluido": False,
             },
             {
@@ -112,24 +112,24 @@ class PerfilAtivoFuncionalTest(unittest.TestCase):
                 "nome": "Perfil Não Associado",
                 "descricao": "Perfil ativo, mas não associado.",
                 "status": "ATIVO",
-                "funcionalidades": ["func-c"],
+                "funcionalidades": ["rf02029-meu-painel"],
                 "excluido": False,
             },
         ]
 
         funcionalidades = [
             {
-                "id": "func-a",
+                "id": "rf02027-meus-dados",
                 "nome": "Funcionalidade A",
                 "descricao": "Funcionalidade do primeiro perfil.",
             },
             {
-                "id": "func-b",
+                "id": "rf02028-alterar-senha",
                 "nome": "Funcionalidade B",
                 "descricao": "Funcionalidade do segundo perfil.",
             },
             {
-                "id": "func-c",
+                "id": "rf02029-meu-painel",
                 "nome": "Funcionalidade C",
                 "descricao": "Funcionalidade de outro perfil.",
             },

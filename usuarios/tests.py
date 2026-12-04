@@ -24,7 +24,7 @@ class RespostaCadastroUsuarioTest(unittest.TestCase):
         self._salvar_json(
             self.arquivo_perfis,
             [
-                {"id": 1, "nome": "Gestor", "status": "ATIVO"},
+                {"id": 1, "nome": "Gestor", "status": "ATIVO", "funcionalidades": ["rf02025-gestao-usuarios", "rf02026-perfis-associados", "rf02027-meus-dados", "rf02028-alterar-senha", "rf02029-meu-painel"]},
                 {"id": 2, "nome": "Perfil Inativo", "status": "INATIVO"},
             ],
         )

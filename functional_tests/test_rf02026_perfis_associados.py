@@ -55,6 +55,7 @@ class PerfisAssociadosFuncionalTest(unittest.TestCase):
                 "nome": "Administrador do sistema",
                 "status": "ATIVO",
                 "excluido": False,
+                "funcionalidades": ["rf02025-gestao-usuarios", "rf02026-perfis-associados", "rf02013-gestao-perfis", "rf02014-configurar-funcionalidades", "rf02027-meus-dados", "rf02028-alterar-senha", "rf02029-meu-painel"],
             },
             {
                 "id": "perfil-fin",
@@ -67,6 +68,7 @@ class PerfisAssociadosFuncionalTest(unittest.TestCase):
                 "nome": "Gestor",
                 "status": "ATIVO",
                 "excluido": False,
+                "funcionalidades": ["rf02025-gestao-usuarios", "rf02026-perfis-associados", "rf02027-meus-dados", "rf02028-alterar-senha", "rf02029-meu-painel"],
             },
             {
                 "id": "perfil-inativo",

@@ -73,14 +73,14 @@ class LogoutTest(unittest.TestCase):
                 "nome": "Administrador",
                 "descricao": "Perfil de teste.",
                 "status": "ATIVO",
-                "funcionalidades": ["func-a"],
+                "funcionalidades": ["rf02028-alterar-senha"],
                 "excluido": False,
             }
         ]
 
         funcionalidades = [
             {
-                "id": "func-a",
+                "id": "rf02028-alterar-senha",
                 "nome": "Funcionalidade A",
                 "descricao": "Funcionalidade de teste.",
             }

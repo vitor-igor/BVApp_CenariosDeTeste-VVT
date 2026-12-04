@@ -48,12 +48,19 @@ class ProtecaoRotasAdministrativasTest(unittest.TestCase):
 
     @staticmethod
     def perfil(perfil_id, nome, status="ATIVO"):
+        pessoais = ["rf02027-meus-dados", "rf02028-alterar-senha", "rf02029-meu-painel"]
+        if nome == "Administrador do sistema":
+            funcionalidades = pessoais + ["rf02025-gestao-usuarios", "rf02026-perfis-associados", "rf02013-gestao-perfis", "rf02014-configurar-funcionalidades"]
+        elif nome == "Gestor":
+            funcionalidades = pessoais + ["rf02025-gestao-usuarios", "rf02026-perfis-associados"]
+        else:
+            funcionalidades = pessoais
         return {
             "id": perfil_id,
             "nome": nome,
             "status": status,
             "excluido": False,
-            "funcionalidades": [],
+            "funcionalidades": funcionalidades,
         }
 
     def write_json(self, filename, data):

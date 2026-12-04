@@ -87,7 +87,7 @@ class PainelUsuarioFuncionalTest(unittest.TestCase):
                 "nome": "Administrador",
                 "descricao": "Perfil administrativo.",
                 "status": "ATIVO",
-                "funcionalidades": ["func-a"],
+                "funcionalidades": ["rf02029-meu-painel"],
                 "excluido": False,
             },
             {
@@ -95,19 +95,19 @@ class PainelUsuarioFuncionalTest(unittest.TestCase):
                 "nome": "Cooperado",
                 "descricao": "Perfil de cooperado.",
                 "status": "ATIVO",
-                "funcionalidades": ["func-b"],
+                "funcionalidades": ["rf02029-meu-painel"],
                 "excluido": False,
             },
         ]
 
         funcionalidades = [
             {
-                "id": "func-a",
+                "id": "rf02029-meu-painel",
                 "nome": "Funcionalidade Administrativa",
                 "descricao": "Funcionalidade de administrador.",
             },
             {
-                "id": "func-b",
+                "id": "rf02029-meu-painel",
                 "nome": "Funcionalidade de Cooperado",
                 "descricao": "Funcionalidade de cooperado.",
             },
