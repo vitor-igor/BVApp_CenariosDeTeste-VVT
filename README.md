@@ -35,13 +35,35 @@ uv run python -m config.bootstrap
 
 O comando solicita nome, e-mail e senha sem ecoar a senha, aplica as validações e o hash usados pela aplicação, e se recusa a criar outra conta quando já existe um Administrador do sistema. Ele não é executado ao iniciar o servidor e não existe rota pública para criar administradores. Guarde uma cópia segura dos dados persistidos.
 
+## Ambiente local de demonstração
+
+O seed de demonstração é separado da inicialização normal e recusa diretórios que já contenham arquivos:
+
+```bash
+uv run python -m config.seed_demo --data-dir database/demo
+DATA_DIR=database/demo uv run python run.py
+```
+
+Acesse `http://127.0.0.1:5000/login/` e selecione o perfil correspondente. As seis contas usam a senha fictícia `Demo@2026`, somente para desenvolvimento e demonstração local:
+
+| Perfil | E-mail |
+|---|---|
+| Administrador do sistema | `admin@bvapp.test` |
+| Gestor | `gestor@bvapp.test` |
+| Cooperado | `cooperado@bvapp.test` |
+| Visitante | `visitante@bvapp.test` |
+| Financeiro | `financeiro@bvapp.test` |
+| Técnico | `tecnico@bvapp.test` |
+
+O diretório `database/demo/` é ignorado pelo Git. O ambiente normal continua usando `database/`; não execute o seed sobre dados existentes.
+
 ## Persistência e autorização
 
 O diretório oficial de persistência é `database/`; os arquivos JSON são `usuarios.json`, `perfis.json` e `funcionalidades.json`. Os testes usam diretórios temporários e não gravam nos arquivos locais do projeto.
 
 As operações de gestão de usuários (RF02025) e de perfis associados a uma conta (RF02026) permitem Administrador do sistema e Gestor. Gestão de perfis (RF02013) e configuração de funcionalidades de perfis (RF02014) permitem Administrador do sistema, conforme os cenários. Os demais perfis não recebem privilégios administrativos. Cada usuário só acessa ou altera os próprios dados e painel, conforme RF02027–RF02029. As sessões também são invalidadas após alteração dos perfis associados.
 
-O catálogo atual contém `func-a`, `func-b` e `func-c`, sem associação documentada a operações administrativas. O código não inventa essa associação; os controles acima vêm diretamente dos requisitos e cenários citados.
+O catálogo usa identificadores RF estáveis. As rotas verificam simultaneamente elegibilidade do perfil e presença da funcionalidade correspondente no perfil ativo; a lista da página inicial e os links refletem essa configuração.
 
 ## Testes
 
