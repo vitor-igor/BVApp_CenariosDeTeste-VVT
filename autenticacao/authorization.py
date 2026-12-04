@@ -15,6 +15,27 @@ def _normalizar_papel(nome):
     )
 
 
+def avaliar_permissao(perfil_ativo, perfis_autorizados, funcionalidade, funcionalidades):
+    """Decide elegibilidade e vínculo funcional sem depender do contexto Flask."""
+    if not perfil_ativo:
+        return False
+
+    permitidos = {_normalizar_papel(nome) for nome in (perfis_autorizados or ())}
+    if permitidos and _normalizar_papel(perfil_ativo) not in permitidos:
+        return False
+
+    if not funcionalidade:
+        return True
+    if not isinstance(funcionalidades, (list, tuple, set)):
+        return False
+
+    ids = {
+        str(item.get("id")) if isinstance(item, dict) else str(item)
+        for item in funcionalidades
+    }
+    return str(funcionalidade) in ids
+
+
 def exigir_perfis(*nomes_perfis, funcionalidade=None):
     """Valida contexto da sessão, papel elegível e funcionalidade ativa."""
     papeis_permitidos = {_normalizar_papel(nome) for nome in nomes_perfis}
@@ -39,20 +60,12 @@ def exigir_perfis(*nomes_perfis, funcionalidade=None):
                 session.clear()
                 return redirect(url_for("autenticacao.login"))
 
-            papel_ativo = _normalizar_papel(
-                contexto["perfil"].get("nome")
-            )
-            if papeis_permitidos and papel_ativo not in papeis_permitidos:
-                abort(403)
-
-            funcionalidades = contexto["perfil"].get("funcionalidades", [])
-            if not isinstance(funcionalidades, list):
-                abort(403)
-            funcionalidades = {
-                str(item.get("id")) if isinstance(item, dict) else str(item)
-                for item in funcionalidades
-            }
-            if funcionalidade and funcionalidade not in funcionalidades:
+            if not avaliar_permissao(
+                contexto["perfil"].get("nome"),
+                papeis_permitidos,
+                funcionalidade,
+                contexto["perfil"].get("funcionalidades", []),
+            ):
                 abort(403)
 
             return funcao(*args, **kwargs)
