@@ -140,8 +140,15 @@ class PerfilAtivoFuncionalTest(unittest.TestCase):
         self._salvar_json("funcionalidades.json", funcionalidades)
 
     def test_alterar_perfil_ativo_durante_a_sessao(self):
-        # CT008 — FP, passo 1:
-        # O usuário aciona a opção de alteração do perfil ativo.
+        # Cenário: CT008 — RF02032, fluxo principal [FP], passos 1-7.
+        # Pré-condições: usuário autenticado e conta vinculada a dois perfis
+        # ativos, com um deles selecionado. Os dados de teste também incluem um
+        # perfil inativo e outro não associado para verificar os limites da lista.
+        # Este método automatiza a troca válida e a atualização do contexto; não
+        # executa os fluxos de rejeição [A1] e [A2].
+
+        # A pessoa inicia uma sessão com o primeiro perfil. A tela inicial após
+        # o login confirma que a conta chegou ao contexto autenticado.
         self.navegador.get(f"{self.url_base}/login/")
 
         self.navegador.find_element(
@@ -162,9 +169,10 @@ class PerfilAtivoFuncionalTest(unittest.TestCase):
 
         self.espera.until(EC.url_contains("/inicio/"))
 
-        # CT008 — FP, passos 2 e 3:
-        # O sistema apresenta somente os perfis ativos associados.
-        # O usuário seleciona outro perfil ativo.
+        # CT008 [FP], passos 1-3: ao solicitar a troca, o usuário deve encontrar
+        # os perfis ativos associados à própria conta. As asserções abaixo
+        # confirmam que os dois perfis válidos aparecem e que o inativo e o não
+        # associado ficam de fora; em seguida, a pessoa escolhe o segundo perfil.
         self.navegador.find_element(
             By.LINK_TEXT, "Alterar perfil"
         ).click()
@@ -183,25 +191,24 @@ class PerfilAtivoFuncionalTest(unittest.TestCase):
         self.assertIn("perfil-1", valores_disponiveis)
         self.assertIn("perfil-2", valores_disponiveis)
 
-        # RN1: perfis inativos e não associados não devem aparecer.
+        # CT008 RN1: somente perfis ativos associados podem ser escolhidos.
         self.assertNotIn("perfil-inativo", valores_disponiveis)
         self.assertNotIn("perfil-nao-associado", valores_disponiveis)
 
         seletor.select_by_value("perfil-2")
 
-        # CT008 — FP, passo 4:
-        # O usuário confirma a troca.
+        # CT008 [FP], passo 4: a pessoa confirma a seleção do perfil Financeiro.
         self.navegador.find_element(
             By.CSS_SELECTOR, "button[type='submit']"
         ).click()
 
-        # CT008 — FP, passos 5 e 6:
-        # O sistema atualiza o perfil ativo, as funcionalidades
-        # e encaminha o usuário à página inicial do novo contexto.
+        # CT008 [FP], passos 5-6: o sistema deve trocar o contexto ativo,
+        # atualizar a página inicial e disponibilizar as funcionalidades do
+        # perfil recém-selecionado.
         self.espera.until(EC.url_contains("/inicio/"))
 
-        # CT008 — FP, passo 7:
-        # O usuário verifica as funcionalidades do novo perfil.
+        # CT008 [FP], passo 7: o conteúdo comprova que a funcionalidade do novo
+        # perfil está disponível e que a do perfil anterior não permanece ativa.
         conteudo = self.navegador.find_element(
             By.TAG_NAME, "body"
         ).text

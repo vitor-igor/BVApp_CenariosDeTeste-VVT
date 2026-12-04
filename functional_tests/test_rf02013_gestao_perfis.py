@@ -116,21 +116,20 @@ class GestaoPerfisFuncionalTest(unittest.TestCase):
 
     def test_cadastrar_consultar_atualizar_e_excluir_perfil(self):
         # Cenário: CT002 - Gerenciar perfis de acesso.
-        # Fluxo: [FP].
+        # Fluxos: [FP] (cadastro), [A2] (atualização) e [A3] (exclusão lógica).
         #
-        # Trechos:
-        # 1-6. O Administrador cadastra um perfil, deixando o status
-        #      sem preenchimento, e recebe a confirmação.
-        # 7-8. Pesquisa e consulta o perfil cadastrado.
-        # 9-12. Atualiza descrição e status para Inativo.
-        # 13-15. Exclui logicamente o perfil e verifica sua ausência
-        #        nas consultas usuais.
+        # Pré-condições: Administrador autenticado e nome ainda não utilizado.
+        # O método cadastra com status omitido e verifica o padrão Ativo [FP],
+        # seleciona o novo perfil na lista, atualiza descrição/status e consulta
+        # o resultado [A2], depois exclui logicamente e pesquisa sua ausência [A3].
+        # A pesquisa por trecho e a ordenação de CT002 [A1] não são exercitadas.
 
         self.navegador.get(
             f"{self.url_base}/perfis/novo/"
         )
 
-        # Cadastro.
+        # CT002 [FP], passos 1-2: o Administrador acessa o cadastro e informa
+        # nome e descrição. O status é omitido, conforme a pré-condição do fluxo.
         self.navegador.find_element(
             By.NAME,
             "nome",
@@ -148,7 +147,9 @@ class GestaoPerfisFuncionalTest(unittest.TestCase):
             'button[type="submit"]',
         ).click()
 
-        # Consulta do perfil cadastrado.
+        # CT002 [FP], passos 4-6: o sistema confirma o cadastro e deve criar o
+        # perfil como Ativo porque o campo Status foi omitido. A linha encontrada
+        # na lista e a asserção abaixo verificam nome e status resultantes.
         linhas = WebDriverWait(
             self.navegador,
             5,
@@ -163,7 +164,9 @@ class GestaoPerfisFuncionalTest(unittest.TestCase):
         self.assertIn("PERFIL_TESTE_VVT", linha.text)
         self.assertIn("Ativo", linha.text)
 
-        # Edição.
+        # CT002 [A2], passos 1-4: o Administrador seleciona na listagem o perfil
+        # recém-criado, abre a edição, altera descrição/status e confirma. O nome
+        # não é alterado; não se executa a busca por trecho de [A1] neste método.
         linha.find_element(By.CSS_SELECTOR, 'a[data-acao="editar"]').click()
 
         campo_descricao = self.navegador.find_element(
@@ -200,7 +203,8 @@ class GestaoPerfisFuncionalTest(unittest.TestCase):
             )
         )
 
-        # Confirma a atualização.
+        # CT002 [A2], passos 5-7: depois de salvar, a consulta da lista deve
+        # refletir a descrição e o status Inativo persistidos.
         linhas = WebDriverWait(
             self.navegador,
             5,
@@ -222,7 +226,8 @@ class GestaoPerfisFuncionalTest(unittest.TestCase):
 
         self.assertIn("Inativo", linha.text)
 
-        # Exclusão lógica.
+        # CT002 [A3], passos 1-4: solicita exclusão lógica e pesquisa o perfil.
+        # A asserção final verifica que ele não aparece nas consultas usuais.
         linha_antiga = linha
 
         linha.find_element(
@@ -263,7 +268,7 @@ class GestaoPerfisFuncionalTest(unittest.TestCase):
         self.assertEqual(
             len(linhas),
             0,
-            "CT002 [FP]: perfil excluído logicamente não deve aparecer "
+            "CT002 [A3]: perfil excluído logicamente não deve aparecer "
             "nas consultas usuais.",
         )
 

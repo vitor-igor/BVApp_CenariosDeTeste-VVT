@@ -87,7 +87,7 @@ class PerfisAssociadosFuncionalTest(unittest.TestCase):
             "email": "conta.alvo@example.com",
             "senha_hash": "hash-teste",
             "status": "ATIVO",
-            "perfis": ["perfil-admin"],
+            "perfis": ["perfil-admin", "perfil-fin"],
             "token_version": 0,
             "excluido": False,
         }
@@ -138,19 +138,23 @@ class PerfisAssociadosFuncionalTest(unittest.TestCase):
         })
 
     def test_substituir_perfis_de_usuario_pela_interface(self):
-        # Cenário: CT004 - Gerenciar perfis associados a uma conta.
-        # Fluxo: [FP].
-        #
-        # Trechos:
-        # 1-2. O ator acessa a gestão de usuários, seleciona a conta
-        #      e consulta seus perfis atuais.
-        # 3-4. Seleciona Financeiro e Gestor, removendo Administrador,
-        #      e confirma a alteração.
-        # 5-7. O sistema valida os perfis, substitui os vínculos
-        #      e atualiza a versão de autenticação.
-        # 8-9. O sistema confirma e apresenta exatamente a seleção.
-        #
-        # Os seletores HTML são convenções de automação do cenário.
+        # Cenário: CT004 — RF02026, fluxo principal [FP], passos 1-11.
+        # Pré-condições: Administrador autenticado; conta alvo associada a
+        # Administrador e Financeiro; Gestor ativo e disponível; sessão anterior
+        # válida com Financeiro ativo. O teste mantém Financeiro na substituição
+        # e verifica a rejeição do cookie antigo; não executa [A1]-[A4].
+
+        # Para cumprir a pré-condição, registra um cookie da conta alvo com
+        # Financeiro ativo e token_version 0. Como Financeiro continuará associado,
+        # a rejeição posterior depende da invalidação da versão antiga da sessão.
+        with self.app.test_client() as cliente_alvo:
+            with cliente_alvo.session_transaction() as sessao_alvo:
+                sessao_alvo["usuario_id"] = "usuario-alvo"
+                sessao_alvo["perfil_ativo"] = "perfil-fin"
+                sessao_alvo["token_version"] = 0
+            cookie_antigo = cliente_alvo.get_cookie(
+                self.app.config["SESSION_COOKIE_NAME"]
+            )
 
         self.navegador.get(
             f"{self.url_base}/usuarios/?q=conta.alvo@example.com"
@@ -181,6 +185,8 @@ class PerfisAssociadosFuncionalTest(unittest.TestCase):
         self.assertIn("conta.alvo@example.com", texto)
         self.assertIn("Acesso administrativo completo.", texto)
         self.assertIn("Acesso às atividades financeiras.", texto)
+        # CT004 [FP], passos 1-2: a página deve mostrar os dois vínculos atuais e
+        # oferecer somente perfis ativos para a nova seleção [RN2].
         valores_disponiveis = [
             checkbox.get_attribute("value")
             for checkbox in self.navegador.find_elements(By.NAME, "perfis")
@@ -193,19 +199,24 @@ class PerfisAssociadosFuncionalTest(unittest.TestCase):
         )
 
         self.assertEqual(self._estado("perfil-admin"), "Já associado")
-        self.assertEqual(self._estado("perfil-fin"), "Disponível")
-        self.assertEqual(self._resumo("current"), "1")
-        self.assertEqual(self._resumo("selected"), "1")
+        self.assertEqual(self._estado("perfil-fin"), "Já associado")
+        self.assertEqual(self._resumo("current"), "2")
+        self.assertEqual(self._resumo("selected"), "2")
+        # CT004 [FP], passos 3-4: o Administrador mantém Financeiro, remove
+        # Administrador, adiciona Gestor e confirma a substituição dos vínculos.
         self._checkbox("perfil-admin").click()
-        self._checkbox("perfil-fin").click()
         self._checkbox("perfil-gestor").click()
         self.assertEqual(self._estado("perfil-admin"), "Será removido")
-        self.assertEqual(self._estado("perfil-fin"), "Será associado")
-        self.assertEqual(self._resumo("current"), "1")
+        self.assertEqual(self._estado("perfil-fin"), "Já associado")
+        self.assertEqual(self._estado("perfil-gestor"), "Será associado")
+        self.assertEqual(self._resumo("current"), "2")
         self.assertEqual(self._resumo("selected"), "2")
         self.assertEqual(self._resumo("removed"), "1")
         self.assertIn("não serão salvas", self.navegador.find_element(By.TAG_NAME, "body").text)
 
+        # CT004 [FP], passos 5-9: o sistema confirma a operação e apresenta
+        # exatamente Financeiro e Gestor. A versão persistida também é atualizada,
+        # mas a verificação decisiva da invalidação vem ao tentar usar o cookie.
         self.navegador.find_element(
             By.CSS_SELECTOR,
             'button[type="submit"]',
@@ -244,18 +255,33 @@ class PerfisAssociadosFuncionalTest(unittest.TestCase):
         )
         self.assertEqual(usuario["token_version"], 1)
 
+        # CT004 [FP], passos 10-11: a conta alvo tenta acessar /inicio/ com o
+        # cookie anterior. O redirecionamento ao login comprova que o acesso
+        # desatualizado foi recusado.
+        self.navegador.get(self.url_base)
+        self.navegador.add_cookie({
+            "name": cookie_antigo.key,
+            "value": cookie_antigo.value,
+            "path": "/",
+        })
+        self.navegador.get(f"{self.url_base}/inicio/")
+        WebDriverWait(self.navegador, 5).until(
+            lambda navegador: "/login/" in navegador.current_url
+        )
+
     def test_indicadores_de_perfis_atualizam_antes_do_salvamento(self):
+        # CT004 [FP], passos 2-3, parcialmente: confere estados e resumo da
+        # seleção pendente; este teste não envia nem verifica a persistência.
         self.navegador.get(f"{self.url_base}/usuarios/?q=conta.alvo@example.com")
         self.navegador.find_element(
             By.CSS_SELECTOR,
             'tr[data-usuario-id="usuario-alvo"] a[data-acao="perfis"]',
         ).click()
 
-        self._checkbox("perfil-fin").click()
-        self.assertEqual(self._estado("perfil-fin"), "Será associado")
-        self.assertEqual(self._resumo("selected"), "2")
         self._checkbox("perfil-admin").click()
         self.assertEqual(self._estado("perfil-admin"), "Será removido")
+        self.assertEqual(self._estado("perfil-fin"), "Já associado")
+        self.assertEqual(self._resumo("current"), "2")
         self.assertEqual(self._resumo("removed"), "1")
         self.assertEqual(self._resumo("selected"), "1")
 

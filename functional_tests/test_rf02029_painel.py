@@ -219,10 +219,10 @@ class PainelUsuarioFuncionalTest(unittest.TestCase):
         )
 
     def test_visualizar_painel_com_perfil_administrativo(self):
-        # CT010 — FA01, passos 1 a 4:
-        # O usuário acessa o próprio painel com perfil administrativo.
-        # O sistema apresenta identificação, cabeçalho e barra lateral.
-        # Apresenta nome, e-mail e perfis vinculados.
+        # Cenário: CT010 — RF02029, [A1], passos 1-4.
+        # Pré-condição: usuário autenticado com perfil administrativo ativo.
+        # Verifica estrutura geral do painel e dados da própria conta; não cobre
+        # o fluxo principal Cooperado [FP].
 
         self._logar("perfil-admin")
         self._acessar_painel()
@@ -234,11 +234,11 @@ class PainelUsuarioFuncionalTest(unittest.TestCase):
         self.assertIn("Conta de Maria", conteudo)
         self.assertIn("usuario@example.com", conteudo)
 
-        # RN2: apresentar perfis vinculados à conta.
+        # CT010 [A1], passo 3 / RN3: apresenta os perfis da própria conta.
         self.assertIn("Administrador", conteudo)
         self.assertIn("Cooperado", conteudo)
 
-        # RN3: apresentar estrutura geral do painel.
+        # CT010 [A1], passos 2-3 / RN1: verifica cabeçalho e barra lateral geral.
         self.assertTrue(
             self.navegador.find_elements(By.TAG_NAME, "header")
         )
@@ -247,7 +247,10 @@ class PainelUsuarioFuncionalTest(unittest.TestCase):
         )
 
     def test_visualizar_painel_com_perfil_cooperado(self):
-        # CT010 — FP, passos 1 a 5:
+        # Cenário: CT010 — RF02029, [FP], passos 1-5.
+        # Pré-condição: Cooperado autenticado e associado a registro cadastral.
+        # O teste verifica os dados da associação apresentados no painel.
+        # CT010 — RF02029, [FP], passos 1 a 5:
         # O usuário acessa o painel com o perfil Cooperado ativo.
         # O sistema identifica a conta e localiza o cooperado associado.
         # Apresenta dados pessoais, contato, endereço, cargo,
@@ -261,31 +264,31 @@ class PainelUsuarioFuncionalTest(unittest.TestCase):
             By.TAG_NAME, "body"
         ).text
 
-        # RN1: dados pessoais.
+        # CT010 [FP], passos 4-5 / RN2: dados pessoais do cooperado associado.
         self.assertIn("Maria Cooperada", conteudo)
         self.assertIn("12345678901", conteudo)
         self.assertIn("1985-04-20", conteudo)
 
-        # Dados de contato.
+        # CT010 [FP], passo 4 / RN2: dados de contato.
         self.assertIn("maria.cooperada@example.com", conteudo)
         self.assertIn("(83) 99999-1111", conteudo)
 
-        # Endereço.
+        # CT010 [FP], passo 4 / RN2: endereço.
         self.assertIn("Rua das Flores", conteudo)
         self.assertIn("Centro", conteudo)
         self.assertIn("João Pessoa", conteudo)
 
-        # Cargo.
+        # CT010 [FP], passo 4 / RN2: cargo.
         self.assertIn("Diretora", conteudo)
 
-        # Usinas.
+        # CT010 [FP], passo 4 / RN2: usina associada.
         self.assertIn("Usina Solar Norte", conteudo)
 
-        # Unidades consumidoras.
+        # CT010 [FP], passos 4-5 / RN2: unidades consumidoras e conferência.
         self.assertIn("Unidade Consumidora Centro", conteudo)
         self.assertIn("UC-001", conteudo)
 
-        # RN3: identificação, cabeçalho e barra lateral.
+        # CT010 [FP], passos 2-3 / RN1: identificação, cabeçalho e barra lateral.
         self.assertIn("Conta de Maria", conteudo)
 
         self.assertTrue(

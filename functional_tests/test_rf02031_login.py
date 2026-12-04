@@ -110,22 +110,18 @@ class LoginFuncionalTest(unittest.TestCase):
     def test_realizar_login_e_acessar_tela_inicial(self):
         # Cenário: CT007 - Realizar login.
         # Fluxo: [FP].
+        # Pré-condição: conta ativa com perfil ativo associado e funcionalidades
+        # configuradas. Este método cobre o login válido, não os fluxos [A1]-[A4].
         #
-        # Trechos:
-        # 1-2. O usuário acessa a tela de login e encontra os campos
-        #      de e-mail, senha e seleção de perfil.
-        # 3. Informa credenciais válidas e seleciona perfil ativo associado.
-        # 4. Confirma o login.
-        # 5-6. O sistema autentica, disponibiliza as funcionalidades
-        #      configuradas e encaminha à tela inicial.
-        #
-        # A URL /login/, a URL /inicio/ e os seletores HTML são
-        # convenções adotadas para observar o comportamento.
-
+        # A pessoa abre a tela de login; o teste verifica que o formulário
+        # apresenta os campos necessários para autenticação e escolha de perfil.
         self.navegador.get(
             f"{self.url_base}/login/"
         )
 
+        # Com uma conta ativa e perfil associado, informa e-mail e senha válidos.
+        # O sistema deve aceitar essas credenciais quando o perfil escolhido
+        # também pertence à conta.
         self.navegador.find_element(
             By.NAME,
             "email",
@@ -136,6 +132,7 @@ class LoginFuncionalTest(unittest.TestCase):
             "senha",
         ).send_keys("Senha@1234")
 
+        # A pessoa seleciona o perfil ativo da conta e confirma o login.
         Select(
             self.navegador.find_element(
                 By.NAME,
@@ -148,6 +145,8 @@ class LoginFuncionalTest(unittest.TestCase):
             'button[type="submit"]',
         ).click()
 
+        # CT007 [FP], passos 5-6: o sistema autentica e encaminha à página
+        # inicial; a URL e o conteúdo identificam o resultado esperado.
         WebDriverWait(
             self.navegador,
             5,
@@ -155,6 +154,8 @@ class LoginFuncionalTest(unittest.TestCase):
             lambda navegador: navegador.current_url.endswith("/inicio/")
         )
 
+        # RN3: a tela inicial deve disponibilizar somente as funcionalidades
+        # configuradas para o perfil escolhido.
         self.assertIn(
             "Início",
             self.navegador.page_source,

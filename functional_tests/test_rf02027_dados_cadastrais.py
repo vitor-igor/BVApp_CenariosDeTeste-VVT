@@ -122,10 +122,13 @@ class DadosCadastraisFuncionalTest(unittest.TestCase):
         self._salvar_json("funcionalidades.json", funcionalidades)
         self._salvar_json("cooperados.json", cooperados)
 
-    def test_atualizar_dados_e_associar_cooperado(self):
-        # Pré-condição CT005:
-        # Usuário autenticado, sem associação com cooperado,
-        # e cooperado ativo e disponível para associação.
+    def test_atualizar_proprios_dados_sem_informar_cpf(self):
+        # Cenário: CT005 — RF02027, fluxo principal [FP], passos 1-7.
+        # Pré-condições: usuário autenticado, conta ainda sem cooperado associado
+        # e novo e-mail disponível. A automação deixa o CPF vazio, confirma a
+        # atualização e verifica a mensagem, os valores reapresentados e a
+        # persistência sem criar associação. As rejeições [A2]-[A4] não são
+        # exercitadas por este método.
 
         self.navegador.get(f"{self.url_base}/login/")
 
@@ -147,9 +150,9 @@ class DadosCadastraisFuncionalTest(unittest.TestCase):
 
         self.espera.until(EC.url_contains("/inicio/"))
 
-        # CT005 — FP, passos 1 e 2:
-        # O usuário acessa a área de atualização.
-        # O sistema apresenta os dados atuais e a opção de CPF.
+        # CT005 [FP], passos 1-2: a pessoa abre seus próprios dados; o sistema
+        # deve apresentar nome/e-mail atuais e disponibilizar CPF, pois ainda
+        # não existe vínculo com cooperado.
         self.navegador.find_element(
             By.LINK_TEXT, "Meus dados"
         ).click()
@@ -169,18 +172,16 @@ class DadosCadastraisFuncionalTest(unittest.TestCase):
             "usuario@example.com",
         )
 
-        # CT005 — FP, passos 3 e 4:
-        # O usuário altera nome e e-mail e informa CPF disponível.
+        # CT005 [FP], passos 3-4: altera nome/e-mail e mantém CPF vazio antes
+        # de confirmar. O cenário principal não associa cooperado.
         campo_nome.clear()
         campo_nome.send_keys("Nome Atualizado")
 
         campo_email.clear()
         campo_email.send_keys("atualizado@example.com")
 
-        campo_cpf.send_keys("12345678901")
-
-        # CT005 — FP, passo 5:
-        # O usuário confirma a atualização.
+        # CT005 [FP], passo 4: a pessoa confirma a alteração de nome e e-mail,
+        # sem informar CPF neste fluxo.
         self.navegador.find_element(
             By.CSS_SELECTOR, "button[type='submit']"
         ).click()
@@ -192,9 +193,9 @@ class DadosCadastraisFuncionalTest(unittest.TestCase):
             )
         )
 
-        # CT005 — FP, passos 7, 8 e 9:
-        # O sistema atualiza os dados, associa o cooperado,
-        # apresenta sucesso e permite consultar os novos dados.
+        # CT005 [FP], passos 5-7: o sistema aceita os campos válidos, confirma a
+        # atualização e reapresenta os próprios dados. A persistência deve conter
+        # nome/e-mail novos sem vínculo novo com cooperado.
         campo_nome_atualizado = self.espera.until(
             EC.visibility_of_element_located((By.NAME, "nome"))
         )
@@ -218,14 +219,40 @@ class DadosCadastraisFuncionalTest(unittest.TestCase):
             item for item in usuarios if item["id"] == "usuario-1"
         )
 
-        cooperados = self._ler_json("cooperados.json")
-        cooperado = next(
-            item for item in cooperados
-            if item["id"] == "cooperado-livre"
-        )
-
         self.assertEqual(usuario["nome"], "Nome Atualizado")
         self.assertEqual(usuario["email"], "atualizado@example.com")
+        self.assertNotIn("cooperado_id", usuario)
+
+    def test_vincular_cooperado_por_cpf_fluxo_alternativo_a1(self):
+        # Cenário: CT005 — RF02027, fluxo alternativo [A1], passos 1-5.
+        # Pré-condições: usuário autenticado, conta sem associação e cooperado
+        # cadastrado ainda disponível. A pessoa informa o CPF e o sistema deve
+        # estabelecer o vínculo; este método não cobre a rejeição por CPF inválido
+        # ou já associado dos fluxos [A3]-[A4].
+        self.navegador.get(f"{self.url_base}/login/")
+        self.navegador.find_element(By.NAME, "email").send_keys("usuario@example.com")
+        self.navegador.find_element(By.NAME, "senha").send_keys("Senha@1234")
+        Select(self.navegador.find_element(By.NAME, "perfil")).select_by_value("perfil-1")
+        self.navegador.find_element(By.CSS_SELECTOR, "button[type='submit']").click()
+        self.espera.until(EC.url_contains("/inicio/"))
+
+        # CT005 [A1], passos 1-3: o usuário acessa somente os próprios dados,
+        # informa o CPF de cooperado livre e confirma os campos válidos.
+        self.navegador.find_element(By.LINK_TEXT, "Meus dados").click()
+        self.espera.until(EC.url_contains("/meus-dados/"))
+        self.navegador.find_element(By.NAME, "nome").clear()
+        self.navegador.find_element(By.NAME, "nome").send_keys("Nome Atualizado")
+        self.navegador.find_element(By.NAME, "email").clear()
+        self.navegador.find_element(By.NAME, "email").send_keys("atualizado@example.com")
+        self.navegador.find_element(By.NAME, "cpf").send_keys("12345678901")
+        self.navegador.find_element(By.CSS_SELECTOR, "button[type='submit']").click()
+
+        # CT005 [A1], passos 4-5: a mensagem confirma o salvamento e os arquivos
+        # devem registrar a associação tanto na conta quanto no cooperado.
+        self.espera.until(EC.url_contains("sucesso=1"))
+        self.espera.until(EC.visibility_of_element_located((By.CLASS_NAME, "mensagem-sucesso")))
+        usuario = next(item for item in self._ler_json("usuarios.json") if item["id"] == "usuario-1")
+        cooperado = next(item for item in self._ler_json("cooperados.json") if item["id"] == "cooperado-livre")
         self.assertEqual(usuario["cooperado_id"], "cooperado-livre")
         self.assertEqual(cooperado["usuario_id"], "usuario-1")
 

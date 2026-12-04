@@ -114,9 +114,13 @@ class AlterarSenhaFuncionalTest(unittest.TestCase):
         self._salvar_json("funcionalidades.json", funcionalidades)
 
     def test_alterar_senha_com_sucesso(self):
-        # Pré-condição CT006:
-        # Usuário autenticado, conta ativa e conhecimento da senha atual.
+        # Cenário: CT006 — RF02028, fluxo [FP], passos 1-8.
+        # Pré-condições: conta ativa, senha atual conhecida e perfil com acesso à
+        # alteração de senha. O método verifica campos, confirmação de sucesso e
+        # aceitação da nova senha; não automatiza os fluxos de rejeição.
 
+        # A pessoa autentica com a senha atual e seleciona o perfil associado;
+        # isso estabelece a sessão necessária para alterar a própria senha.
         self.navegador.get(f"{self.url_base}/login/")
 
         self.navegador.find_element(
@@ -137,16 +141,16 @@ class AlterarSenhaFuncionalTest(unittest.TestCase):
 
         self.espera.until(EC.url_contains("/inicio/"))
 
-        # CT006 — FP, passo 1:
-        # O usuário acessa a opção de alteração de senha.
+        # CT006 [FP], passo 1: no contexto autenticado, a pessoa escolhe Alterar
+        # senha para abrir o formulário próprio.
         self.navegador.find_element(
             By.LINK_TEXT, "Alterar senha"
         ).click()
 
         self.espera.until(EC.url_contains("/minha-senha/"))
 
-        # CT006 — FP, passo 2:
-        # O sistema apresenta os três campos necessários.
+        # CT006 [FP], passo 2: o sistema deve apresentar os campos da senha atual,
+        # da nova senha e de sua confirmação antes de aceitar a alteração.
         self.assertTrue(
             self.navegador.find_element(
                 By.NAME, "senha_atual"
@@ -167,9 +171,8 @@ class AlterarSenhaFuncionalTest(unittest.TestCase):
 
         nova_senha = "NovaSenha@123"
 
-        # CT006 — FP, passos 3 a 5:
-        # O usuário informa a senha atual correta,
-        # uma nova senha válida e sua confirmação idêntica.
+        # CT006 [FP], passos 3-5: a pessoa informa a senha atual correta, uma
+        # senha nova válida e a mesma senha no campo de confirmação.
         self.navegador.find_element(
             By.NAME, "senha_atual"
         ).send_keys(self.senha_original)
@@ -182,14 +185,13 @@ class AlterarSenhaFuncionalTest(unittest.TestCase):
             By.NAME, "confirmacao_senha"
         ).send_keys(nova_senha)
 
-        # CT006 — FP, passo 6:
-        # O usuário confirma a operação.
+        # CT006 [FP], passo 6: a pessoa confirma a alteração solicitada.
         self.navegador.find_element(
             By.CSS_SELECTOR, "button[type='submit']"
         ).click()
 
-        # CT006 — FP, passos 7 e 8:
-        # O sistema valida os campos, altera a senha e informa sucesso.
+        # CT006 [FP], passos 7-8: o sistema deve validar a solicitação, salvar a
+        # nova senha e informar que a operação terminou com sucesso.
         mensagem = self.espera.until(
             EC.visibility_of_element_located(
                 (By.CLASS_NAME, "mensagem-sucesso")

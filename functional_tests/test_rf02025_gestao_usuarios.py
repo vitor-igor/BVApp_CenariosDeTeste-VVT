@@ -134,11 +134,10 @@ class PaginaCadastroUsuarioTest(unittest.TestCase):
         # Cenário: CT001 - Gerenciar usuários.
         # Fluxo: [FP] - Cadastrar usuário.
         #
-        # Trecho:
-        # 1. O ator acessa a área de Gestão de Usuários
-        #    e seleciona a opção de cadastro.
-        #
-        # Verificamos a identificação da página de cadastro.
+        # Pré-condição: Administrador autenticado. A automação abre diretamente
+        # a URL do formulário, sem acionar o menu de Gestão de Usuários. O sistema
+        # deve identificar a página como cadastro; campos e envio são cobertos
+        # por métodos separados.
 
         self.preparar_sessao_como_administrador()
 
@@ -146,6 +145,7 @@ class PaginaCadastroUsuarioTest(unittest.TestCase):
             f"{self.url_base}/usuarios/novo/"
         )
 
+        # O título visível deve permitir à pessoa reconhecer a operação aberta.
         titulos = self.navegador.find_elements(
             By.TAG_NAME,
             "h1",
@@ -162,11 +162,10 @@ class PaginaCadastroUsuarioTest(unittest.TestCase):
         # Cenário: CT001 - Gerenciar usuários.
         # Fluxo: [FP] - Cadastrar usuário.
         #
-        # Trecho:
-        # 2. O sistema apresenta Nome, E-mail, Senha, Status,
-        #    Perfis associados e CPF para associação com cooperado.
-        #
-        # Verificamos os controles HTML, não apenas seus textos.
+        # Pré-condições: Administrador autenticado e perfil ativo disponível. A
+        # pessoa abre diretamente a URL do formulário; este método verifica os
+        # controles do passo 2 de [FP], sem submeter dados ou cobrir validações
+        # dos fluxos alternativos.
 
         self.preparar_sessao_como_administrador()
 
@@ -174,12 +173,14 @@ class PaginaCadastroUsuarioTest(unittest.TestCase):
             f"{self.url_base}/usuarios/novo/"
         )
 
+        # O sistema deve solicitar os dados principais para criar a conta.
         self.verificar_controle(
             "nome",
             "input",
             "text",
         )
 
+        # E-mail e senha também são necessários para uma conta utilizável.
         self.verificar_controle(
             "email",
             "input",
@@ -192,6 +193,8 @@ class PaginaCadastroUsuarioTest(unittest.TestCase):
             "password",
         )
 
+        # Status e CPF são apresentados para os casos previstos no cenário;
+        # este método não envia CPF nem altera o status.
         self.verificar_controle(
             "cpf",
             "input",
@@ -203,6 +206,7 @@ class PaginaCadastroUsuarioTest(unittest.TestCase):
             "select",
         )
 
+        # A seleção de perfis permite associar os acessos à nova conta.
         perfis = self.verificar_controle(
             "perfis",
             "select",
@@ -217,19 +221,18 @@ class PaginaCadastroUsuarioTest(unittest.TestCase):
         # Cenário: CT001 - Gerenciar usuários.
         # Fluxo: [FP] - Cadastrar usuário.
         #
-        # Trechos:
-        # 3. O ator informa nome, e-mail, senha e seleciona
-        #    um perfil ativo, deixando CPF e status sem preenchimento.
-        # 4. O ator confirma o cadastro.
-        # 5-6. O sistema valida os dados e cria a conta como Ativa.
-        # 7. O sistema apresenta a confirmação do cadastro.
-
+        # Pré-condições: Administrador autenticado e e-mail ainda não cadastrado.
+        # A automação abre diretamente a URL de cadastro (sem navegar pelo menu),
+        # preenche os dados de [FP], confirma e verifica o padrão Ativo e a
+        # mensagem de sucesso. As rejeições alternativas não são exercitadas.
         self.preparar_sessao_como_administrador()
 
         self.navegador.get(
             f"{self.url_base}/usuarios/novo/"
         )
 
+        # A pessoa informa os dados obrigatórios e deixa CPF sem preenchimento,
+        # como estabelece o fluxo principal.
         self.navegador.find_element(
             By.NAME,
             "nome",
@@ -245,6 +248,7 @@ class PaginaCadastroUsuarioTest(unittest.TestCase):
             "senha",
         ).send_keys("Teste@1234")
 
+        # O sistema oferece o perfil ativo disponível e a pessoa o seleciona.
         seletor_perfis = Select(
             self.navegador.find_element(
                 By.NAME,
@@ -278,11 +282,14 @@ class PaginaCadastroUsuarioTest(unittest.TestCase):
             "CT001: o status padrão deve ser Ativo.",
         )
 
+        # O status deve iniciar como Ativo; o teste confirma o valor padrão sem
+        # alterá-lo antes do envio.
         self.navegador.find_element(
             By.CSS_SELECTOR,
             'button[type="submit"]',
         ).click()
 
+        # Após confirmar, espera-se que o sistema informe a criação da conta.
         mensagem = WebDriverWait(
             self.navegador,
             5,
@@ -301,18 +308,17 @@ class PaginaCadastroUsuarioTest(unittest.TestCase):
 
     def test_consultar_atualizar_inativar_e_excluir_usuario(self):
         # Cenário: CT001 - Gerenciar usuários.
-        # Fluxo: [FP].
-        #
-        # Trechos:
-        # 8-9. O ator pesquisa pelo nome ou e-mail e encontra a conta.
-        # 10-12. Atualiza nome e e-mail e verifica os dados atualizados.
-        # 13-14. Altera o status da conta para Inativo.
-        # 15-17. Solicita a exclusão lógica e verifica que a conta
-        #        não aparece mais nas consultas usuais.
-
+        # Pré-condições: Administrador autenticado, e-mail ainda não cadastrado
+        # e perfil ativo disponível. A conta criada abaixo é dado de apoio; o
+        # resultado do cadastro [FP] é verificado separadamente por
+        # test_cadastrar_usuario_pelo_fluxo_principal.
+        # Este método pesquisa por e-mail [A1], altera nome/e-mail/status [A2] e
+        # exclui logicamente a conta antes de consultar novamente [A3]. Filtros
+        # por cooperado/perfil e ordenação de [A1] não são exercitados.
         self.preparar_sessao_como_administrador()
 
-        # Cadastro inicial.
+        # Preparação pela interface: o Administrador informa dados obrigatórios
+        # e um perfil ativo para produzir a conta que os fluxos seguintes usam.
         self.navegador.get(
             f"{self.url_base}/usuarios/novo/"
         )
@@ -354,7 +360,8 @@ class PaginaCadastroUsuarioTest(unittest.TestCase):
             )
         )
 
-        # Consulta pelo e-mail.
+        # CT001 [A1], passos 1-4: pesquisa a conta pelo e-mail e verifica seu
+        # nome nos resultados; os demais filtros/ordenações não são exercitados aqui.
         self.navegador.get(
             f"{self.url_base}/usuarios/?q=selenium.crud@example.com"
         )
@@ -374,13 +381,13 @@ class PaginaCadastroUsuarioTest(unittest.TestCase):
             linha.text,
         )
 
-        # Acessa a edição.
+        # CT001 [A2], passos 1-2: abre os dados da conta localizada.
         linha.find_element(
             By.CSS_SELECTOR,
             'a[data-acao="editar"]',
         ).click()
 
-        # Atualiza nome e e-mail.
+        # CT001 [A2], passos 3-7: atualiza nome/e-mail, confirma e verifica os dados.
         campo_nome = self.navegador.find_element(
             By.NAME,
             "nome",
@@ -433,7 +440,8 @@ class PaginaCadastroUsuarioTest(unittest.TestCase):
             linha.text,
         )
 
-        # Altera o status.
+        # CT001 [A2], passos 3-7: altera o status para Inativo e consulta a conta
+        # novamente para verificar que a listagem apresenta o novo status.
         seletor_status = WebDriverWait(
             self.navegador,
             5,
@@ -475,7 +483,8 @@ class PaginaCadastroUsuarioTest(unittest.TestCase):
 
         self.assertIn("Inativo", linha.text)
 
-        # Exclusão lógica.
+        # CT001 [A3], passos 1-4: solicita exclusão lógica e pesquisa novamente;
+        # a consulta vazia é a evidência verificada. Login pós-exclusão é CT007 [A4].
         self.navegador.find_element(
             By.CSS_SELECTOR,
             'tr[data-usuario-id] form[data-acao="excluir"] button[type="submit"]',
@@ -511,7 +520,7 @@ class PaginaCadastroUsuarioTest(unittest.TestCase):
         self.assertEqual(
             len(linhas),
             0,
-            "CT001 [FP]: usuário excluído logicamente não deve aparecer "
+            "CT001 [A3]: usuário excluído logicamente não deve aparecer "
             "na consulta usual.",
         )
 

@@ -131,16 +131,13 @@ class FuncionalidadesPerfilFuncionalTest(unittest.TestCase):
         })
 
     def test_configurar_e_substituir_funcionalidades_do_perfil(self):
-        # Cenário: CT003 - Definir funcionalidades disponíveis por perfil.
-        # Fluxo: [FP].
-        #
-        # Trechos:
-        # 1-2. O Administrador abre a configuração e verifica
-        #      a seleção atual A+B.
-        # 3-5. Salva A+B.
-        # 6-7. Abre novamente e verifica a seleção persistida.
-        # 8-11. Substitui A+B por B+C e verifica que A deixou
-        #       de estar habilitada.
+        # Cenário: CT003 — RF02014, [FP] e [A1].
+        # Pré-condições: Administrador autenticado; perfil existente com A+B
+        # previamente selecionadas e catálogo A, B e C disponível.
+        # O método verifica a seleção exibida ([FP], passos 1-2), salva a seleção
+        # apresentada e consulta a persistência ([FP], passos 4-7; não repete a
+        # seleção explícita do passo 3), depois substitui A+B por B+C e consulta
+        # o resultado ([A1], passos 1-6).
         #
         # Endereços e seletores são convenções da automação.
 
@@ -148,7 +145,8 @@ class FuncionalidadesPerfilFuncionalTest(unittest.TestCase):
             f"{self.url_base}/perfis/perfil-teste/funcionalidades/"
         )
 
-        # Acessa a listagem de perfis.
+        # CT003 [FP], passos 1-2: o Administrador escolhe o perfil existente; o
+        # sistema deve apresentar o catálogo e a configuração salva A+B.
         self.navegador.get(
             f"{self.url_base}/perfis/"
         )
@@ -168,7 +166,8 @@ class FuncionalidadesPerfilFuncionalTest(unittest.TestCase):
         self.assertEqual(self.navegador.find_element(By.TAG_NAME, "h1").text, "Configuração de funcionalidades")
         self.assertIn("PERFIL_TESTE_VVT", self.navegador.find_element(By.TAG_NAME, "body").text)
 
-        # Verifica a seleção inicial A+B por meio dos cartões de catálogo.
+        # CT003 [FP], passo 2: verifica que A e B aparecem como configuração
+        # atual antes que qualquer alteração seja solicitada.
         selecionados = self._selecionados()
 
         self.assertEqual(
@@ -176,7 +175,9 @@ class FuncionalidadesPerfilFuncionalTest(unittest.TestCase):
             ["rf02013-gestao-perfis", "rf02014-configurar-funcionalidades"],
         )
 
-        # Primeira confirmação: A+B.
+        # CT003 [FP], passos 4-5: confirma a seleção atual A+B e espera a
+        # confirmação do sistema. O passo 3, de marcar A e B nesta sessão, não é
+        # exercitado porque ambas já iniciam selecionadas.
         self.navegador.find_element(
             By.CSS_SELECTOR,
             'button[type="submit"]',
@@ -192,7 +193,7 @@ class FuncionalidadesPerfilFuncionalTest(unittest.TestCase):
             )
         )
 
-        # Reabre a configuração para confirmar a persistência.
+        # CT003 [FP], passos 6-7: consulta novamente e confirma persistência de A+B.
         self.navegador.get(url_configuracao)
 
         selecionados = self._selecionados()
@@ -202,7 +203,8 @@ class FuncionalidadesPerfilFuncionalTest(unittest.TestCase):
             ["rf02013-gestao-perfis", "rf02014-configurar-funcionalidades"],
         )
 
-        # Segunda configuração: substituir A+B por B+C.
+        # CT003 [A1], passos 1-5: remove A, adiciona C mantendo B e confirma a
+        # substituição integral da configuração A+B por B+C.
         self._checkbox("rf02013-gestao-perfis").click()
         self._checkbox("rf02025-gestao-usuarios").click()
 
@@ -221,8 +223,8 @@ class FuncionalidadesPerfilFuncionalTest(unittest.TestCase):
             )
         )
 
-        # Consulta novamente a configuração persistida.
-        # A navegação explícita evita reutilizar elementos antigos do DOM.
+        # CT003 [A1], passo 6: consulta novamente e verifica que A não está mais
+        # habilitada e que B+C formam exatamente a seleção persistida.
         self.navegador.get(url_configuracao)
 
         selecionados = self._selecionados()
@@ -250,6 +252,10 @@ class FuncionalidadesPerfilFuncionalTest(unittest.TestCase):
         )
 
     def test_catalogo_e_resumo_mostram_estado_atual_e_alteracoes_pendentes(self):
+        # Cenário: CT003 — RF02014, [FP], passos 1-2, parcialmente.
+        # Pré-condição: Administrador autenticado e perfil existente com A+B.
+        # Verifica catálogo, seleção atual e resumo; depois altera seleções sem
+        # salvar. Este método não verifica persistência da alteração pendente.
         self._abrir_configuracao()
         texto = self.navegador.find_element(By.TAG_NAME, "body").text
         self.assertIn("Configuração de funcionalidades", texto)
@@ -267,6 +273,8 @@ class FuncionalidadesPerfilFuncionalTest(unittest.TestCase):
         self.assertEqual(self._resumo("selected"), "2")
         self.assertEqual(self._resumo("removed"), "0")
 
+        # CT003 [A1], passos 1-3: adiciona a funcionalidade de usuários e remove
+        # gestão de perfis. A interface deve indicar mudanças ainda não salvas.
         self._checkbox("rf02025-gestao-usuarios").click()
         self.assertEqual(self._estado("rf02025-gestao-usuarios"), "Será adicionada")
         self.assertEqual(self._resumo("selected"), "3")
@@ -280,6 +288,9 @@ class FuncionalidadesPerfilFuncionalTest(unittest.TestCase):
         self.assertIn("As alterações ainda não foram salvas", self.navegador.find_element(By.TAG_NAME, "body").text)
 
     def test_menu_separa_gestao_de_perfis_e_selecao_para_configurar(self):
+        # Cenário complementar CT003 — RF02014 (navegação; não corresponde a
+        # passos de configuração da narrativa principal). Administrador autenticado.
+        # Verifica destinos distintos e encaminhamento ao perfil selecionado.
         self.navegador.get(f"{self.url_base}/inicio/")
         links = {
             link.text: link.get_attribute("href")
