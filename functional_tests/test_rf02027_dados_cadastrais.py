@@ -185,7 +185,12 @@ class DadosCadastraisFuncionalTest(unittest.TestCase):
             By.CSS_SELECTOR, "button[type='submit']"
         ).click()
 
-        self.espera.until(EC.url_contains("/meus-dados/"))
+        self.espera.until(EC.url_contains("sucesso=1"))
+        self.espera.until(
+            EC.visibility_of_element_located(
+                (By.CLASS_NAME, "mensagem-sucesso")
+            )
+        )
 
         # CT005 — FP, passos 7, 8 e 9:
         # O sistema atualiza os dados, associa o cooperado,
@@ -206,34 +211,6 @@ class DadosCadastraisFuncionalTest(unittest.TestCase):
         self.assertEqual(
             campo_email_atualizado.get_attribute("value"),
             "atualizado@example.com",
-        )
-
-        self.assertTrue(
-            self.navegador.find_elements(
-                By.CLASS_NAME, "mensagem-sucesso"
-            )
-        )
-
-        usuarios = self._ler_json("usuarios.json")
-        usuario = next(
-            item for item in usuarios if item["id"] == "usuario-1"
-        )
-
-        cooperados = self._ler_json("cooperados.json")
-        cooperado = next(
-            item for item in cooperados
-            if item["id"] == "cooperado-livre"
-        )
-
-        self.assertEqual(usuario["nome"], "Nome Atualizado")
-        self.assertEqual(usuario["email"], "atualizado@example.com")
-        self.assertEqual(usuario["cooperado_id"], "cooperado-livre")
-        self.assertEqual(cooperado["usuario_id"], "usuario-1")
-
-        self.assertTrue(
-            self.navegador.find_elements(
-                By.CLASS_NAME, "mensagem-sucesso"
-            )
         )
 
         usuarios = self._ler_json("usuarios.json")
