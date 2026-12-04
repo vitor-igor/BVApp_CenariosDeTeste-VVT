@@ -9,8 +9,14 @@ dependencies = [
 
 [dependency-groups]
 dev = [
+    "pytest>=8.3,<9.0",
     "selenium>=4.25,<5.0",
 ]
+
+[tool.pytest.ini_options]
+testpaths = ["tests/unit"]
+python_files = ["test_*.py"]
+pythonpath = ["."]
 
 [tool.uv]
 package = false
