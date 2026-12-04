@@ -1,50 +1,29 @@
 # BVApp — Gestão de pessoas e controle de acesso
 
-Aplicação didática Flask para implementar os requisitos RF02013–RF02033 e os cenários CT001–CT010 com testes internos e funcionais Selenium.
+## 1. Sobre o projeto
 
-## Requisitos
+Aplicação didática Flask para os requisitos RF02013–RF02033 e cenários CT001–CT010 do BVApp. A implementação cobre gestão de usuários e perfis, autorização por funcionalidade, autenticação e painel pessoal. RF02030 (Overview/CT011) não faz parte deste escopo.
 
-- Python 3.12 ou superior e [uv](https://docs.astral.sh/uv/).
-- Google Chrome instalado para os testes funcionais. Selenium Manager resolve o driver correspondente; isso pode exigir acesso à rede na primeira execução.
+## 2. Requisitos
 
-## Configuração e execução
+- Python 3.12 ou superior.
+- [uv](https://docs.astral.sh/uv/) para dependências e execução.
+- Google Chrome para os testes funcionais. O Selenium Manager pode precisar de rede para obter o driver correspondente.
 
-Instale as dependências:
+## 3. Instalação e execução para demonstração
+
+Na raiz do repositório, instale as dependências e inicie o ambiente local de demonstração:
 
 ```bash
 uv sync
+uv run python -m config.run_demo
 ```
 
-Defina `SECRET_KEY` no ambiente antes de iniciar o servidor. Gere um valor local imprevisível e exporte-o, por exemplo, com Python:
+O comando cria dados fictícios em `database/demo/` se o diretório estiver ausente ou vazio. Se já houver dados, valida sua estrutura e reutiliza-os sem executar novamente o seed. Também gera uma chave secreta local quando necessário, procura uma porta disponível entre 5000 e 5019 e inicia o servidor Flask. O terminal informa o endereço; normalmente `http://127.0.0.1:5000/login/`.
 
-```bash
-python -c 'import secrets; print(secrets.token_urlsafe(32))'
-export SECRET_KEY='<valor-gerado>'
-uv run python run.py
-```
+## 4. Contas de demonstração
 
-A aplicação fica disponível em `http://127.0.0.1:5000/login/`. O segredo não tem valor padrão e a aplicação falha na inicialização se ele não estiver configurado. O modo de depuração é controlado explicitamente por `FLASK_DEBUG`.
-
-## Primeiro administrador
-
-Os arquivos `database/usuarios.json` e `database/perfis.json` podem começar vazios. Inicialize a primeira conta somente em um terminal local:
-
-```bash
-uv run python -m config.bootstrap
-```
-
-O comando solicita nome, e-mail e senha sem ecoar a senha, aplica as validações e o hash usados pela aplicação, e se recusa a criar outra conta quando já existe um Administrador do sistema. Ele não é executado ao iniciar o servidor e não existe rota pública para criar administradores. Guarde uma cópia segura dos dados persistidos.
-
-## Ambiente local de demonstração
-
-O seed de demonstração é separado da inicialização normal e recusa diretórios que já contenham arquivos:
-
-```bash
-uv run python -m config.seed_demo --data-dir database/demo
-DATA_DIR=database/demo uv run python run.py
-```
-
-Acesse `http://127.0.0.1:5000/login/` e selecione o perfil correspondente. As seis contas usam a senha fictícia `Demo@2026`, somente para desenvolvimento e demonstração local:
+Todas as contas abaixo usam a senha `Demo@2026`.
 
 | Perfil | E-mail |
 |---|---|
@@ -55,48 +34,82 @@ Acesse `http://127.0.0.1:5000/login/` e selecione o perfil correspondente. As se
 | Financeiro | `financeiro@bvapp.test` |
 | Técnico | `tecnico@bvapp.test` |
 
-O diretório `database/demo/` é ignorado pelo Git. O ambiente normal continua usando `database/`; não execute o seed sobre dados existentes.
+São credenciais e dados fictícios, destinados exclusivamente à demonstração local. Não as utilize em produção.
 
-## Persistência e autorização
+## 5. Execução em ambiente normal
 
-O diretório oficial de persistência é `database/`; os arquivos JSON são `usuarios.json`, `perfis.json` e `funcionalidades.json`. Os testes usam diretórios temporários e não gravam nos arquivos locais do projeto.
-
-As operações de gestão de usuários (RF02025) e de perfis associados a uma conta (RF02026) permitem Administrador do sistema e Gestor. Gestão de perfis (RF02013) e configuração de funcionalidades de perfis (RF02014) permitem Administrador do sistema, conforme os cenários. Os demais perfis não recebem privilégios administrativos. Cada usuário só acessa ou altera os próprios dados e painel, conforme RF02027–RF02029. As sessões também são invalidadas após alteração dos perfis associados.
-
-O catálogo usa identificadores RF estáveis. As rotas verificam simultaneamente elegibilidade do perfil e presença da funcionalidade correspondente no perfil ativo; a lista da página inicial e os links refletem essa configuração.
-
-## Testes
-
-Suíte interna:
+O ambiente normal usa `database/`, separado dos dados da demonstração. Configure uma chave secreta imprevisível antes de iniciar:
 
 ```bash
-uv run python -m unittest discover -s autenticacao -v
-uv run python -m unittest discover -s config -v
-uv run python -m unittest discover -s perfis -v
-uv run python -m unittest discover -s usuarios -v
+export SECRET_KEY="$(python -c 'import secrets; print(secrets.token_urlsafe(32))')"
 ```
 
-Suíte funcional Selenium completa:
+Crie o primeiro Administrador do sistema em um terminal local. O comando solicita os dados e não exibe a senha digitada:
 
 ```bash
-uv run python -m unittest discover -s functional_tests -v
+uv run python -m config.bootstrap
 ```
 
-Os testes funcionais iniciam servidores Flask em loopback e abrem Chrome. A suíte pode levar alguns minutos. Para executar todos os testes em uma única descoberta:
+Depois, inicie a aplicação:
+
+```bash
+uv run python run.py
+```
+
+A aplicação normal fica em `http://127.0.0.1:5000/login/`, salvo configuração de porta do ambiente. O servidor não cria administrador automaticamente; o bootstrap é explícito e não há rota pública para essa inicialização.
+
+## 6. Organização do projeto
+
+- `autenticacao/`: login, sessão, logout, perfil ativo e autorização.
+- `usuarios/`: serviços, rotas e telas de gestão, dados próprios, senha e painel.
+- `perfis/`: gestão de perfis e configuração de funcionalidades.
+- `config/`: fábrica/configuração Flask e comandos locais de bootstrap e demonstração.
+- `database/`: persistência JSON local.
+- `scenarios/`: especificações narrativas CT001–CT010; não são testes executáveis.
+- `functional_tests/`: testes funcionais de interface com Selenium e Chrome.
+- `tests/unit/`: testes unitários nativos do pytest.
+- `static/`: CSS e outros arquivos estáticos da interface.
+
+Os testes existentes baseados em `unittest` utilizam principalmente Flask `test_client`, sessões e persistência temporária, portanto são testes de integração. Os testes em `tests/unit/` exercitam regras isoladas sem iniciar aplicação ou navegador. Os cenários em `scenarios/` documentam comportamentos esperados, mas não executam por si só.
+
+## 7. Testes automatizados
+
+Testes unitários com pytest:
+
+```bash
+uv run python -m pytest -v
+```
+
+A configuração direciona esse comando a `tests/unit/`.
+
+Testes com unittest, incluindo a descoberta dos testes internos e funcionais:
 
 ```bash
 uv run python -m unittest discover -v
 ```
 
-## Estrutura
+Somente testes funcionais Selenium:
 
-- `config/`: fábrica Flask, configurações e bootstrap local.
-- `autenticacao/`, `usuarios/`, `perfis/`: rotas, serviços, persistência e testes unitários.
-- `functional_tests/`: jornadas de navegador Selenium.
-- `scenarios/`: especificações narrativas CT001–CT010.
-- `database/`: dados persistentes locais.
+```bash
+uv run python -m unittest discover -s functional_tests -v
+```
 
-As especificações CT001–CT010 permanecem em `scenarios/`; o RF02030 não tem cenário individual no material fornecido.
+Para executar os testes unitários e a suíte unittest completa em sequência:
+
+```bash
+uv run python -m pytest -v
+uv run python -m unittest discover -v
+```
+
+Os testes Selenium iniciam servidores locais e abrem o Chrome; podem levar alguns minutos. Na primeira execução, o Selenium Manager pode precisar de acesso à rede para obter o driver.
+
+## 8. Persistência e segurança
+
+A aplicação persiste dados em arquivos JSON. O diretório normal é `database/`: `usuarios.json` e `perfis.json` começam vazios intencionalmente, enquanto `funcionalidades.json` contém o catálogo inicial. Não adicione contas fictícias aos arquivos normais.
+
+Os dados da demonstração ficam separados em `database/demo/`, que é ignorado pelo Git. `config.run_demo` inicializa esse ambiente quando vazio e valida um ambiente existente antes de reutilizá-lo. Os testes usam dados isolados e temporários e não devem alterar os arquivos locais de `database/`.
+
+A `SECRET_KEY` é obrigatória no ambiente normal e não possui valor padrão. A demonstração mantém sua chave local em `database/demo/.secret_key`. Senhas persistidas pela aplicação são armazenadas como hashes.
 
 ## Identificação acadêmica
 
