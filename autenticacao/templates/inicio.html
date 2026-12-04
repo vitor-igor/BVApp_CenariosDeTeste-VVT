@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Início - BVApp</title>
+</head>
+<body>
+    <main>
+        <h1>Início</h1>
+
+        <section>
+            <h2>Bem-vindo(a), {{ usuario.nome }}!</h2>
+            <p>Perfil ativo: {{ perfil.nome }}</p>
+            <a href="/meus-dados/">Meus dados</a>
+            <a href="/painel/">Meu painel</a>
+            <a href="/perfil/ativo/">Alterar perfil</a>
+            <a href="/minha-senha/">Alterar senha</a>
+            <a href="/logout/">Sair</a>
+        </section>
+
+        <section>
+            <h2>Funcionalidades disponíveis</h2>
+
+            {% if funcionalidades %}
+                <ul>
+                    {% for funcionalidade in funcionalidades %}
+                        <li>{{ funcionalidade.nome }}</li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p>Nenhuma funcionalidade disponível para este perfil.</p>
+            {% endif %}
+        </section>
+    </main>
+</body>
+</html>

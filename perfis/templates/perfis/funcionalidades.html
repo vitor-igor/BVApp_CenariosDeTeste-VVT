@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Funcionalidades do perfil</title>
+</head>
+<body>
+    <main>
+        <h1>Funcionalidades do perfil</h1>
+
+        <p>Perfil: {{ perfil.nome }}</p>
+
+        {% with mensagens = get_flashed_messages(with_categories=true) %}
+            {% for categoria, mensagem in mensagens %}
+                <div class="mensagem-{{ categoria }}">
+                    {{ mensagem }}
+                </div>
+            {% endfor %}
+        {% endwith %}
+
+        {% if erro %}
+            <div class="mensagem-erro">{{ erro }}</div>
+        {% endif %}
+
+        <form
+            method="POST"
+            action="{{ url_for(
+                'perfis.configurar_funcionalidades',
+                perfil_id=perfil.id
+            ) }}"
+        >
+            <label for="funcionalidades">
+                Funcionalidades disponíveis:
+            </label>
+
+            <select
+                id="funcionalidades"
+                name="funcionalidades"
+                multiple
+            >
+                {% for funcionalidade in funcionalidades %}
+                    {% set funcionalidade_id = funcionalidade.id|string %}
+
+                    <option
+                        value="{{ funcionalidade_id }}"
+                        {% if funcionalidade_id in selecionadas %}selected{% endif %}
+                    >
+                        {{ funcionalidade.nome }}
+                    </option>
+                {% endfor %}
+            </select>
+
+            <button type="submit">Salvar configuração</button>
+        </form>
+
+        <a href="{{ url_for('perfis.consultar_perfis') }}">
+            Voltar à gestão de perfis
+        </a>
+    </main>
+</body>
+</html>

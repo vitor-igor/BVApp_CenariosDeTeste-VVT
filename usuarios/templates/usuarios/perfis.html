@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Perfis associados</title>
+</head>
+<body>
+    <main>
+        <h1>Perfis associados à conta</h1>
+
+        <p>Usuário: {{ usuario.nome }}</p>
+        <p>E-mail: {{ usuario.email }}</p>
+
+        {% with mensagens = get_flashed_messages(with_categories=true) %}
+            {% for categoria, mensagem in mensagens %}
+                <div class="mensagem-{{ categoria }}">
+                    {{ mensagem }}
+                </div>
+            {% endfor %}
+        {% endwith %}
+
+        {% if erro %}
+            <div class="mensagem-erro">{{ erro }}</div>
+        {% endif %}
+
+        <form
+            method="POST"
+            action="{{ url_for(
+                'usuarios.gerenciar_perfis_usuario',
+                usuario_id=usuario.id
+            ) }}"
+        >
+            <label for="perfis">Perfis disponíveis:</label>
+
+            <select
+                id="perfis"
+                name="perfis"
+                multiple
+                required
+            >
+                {% for perfil in perfis %}
+                    {% set perfil_id = perfil.id|string %}
+
+                    <option
+                        value="{{ perfil_id }}"
+                        {% if perfil_id in selecionados %}selected{% endif %}
+                    >
+                        {{ perfil.nome }}
+                    </option>
+                {% endfor %}
+            </select>
+
+            <button type="submit">Salvar perfis associados</button>
+        </form>
+
+        <a href="{{ url_for('usuarios.consultar_usuarios') }}">
+            Voltar à gestão de usuários
+        </a>
+    </main>
+</body>
+</html>

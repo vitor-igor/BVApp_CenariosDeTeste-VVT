@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Alterar senha - BVApp</title>
+</head>
+<body>
+    <main>
+        <h1>Alterar senha</h1>
+
+        {% if sucesso %}
+            <p class="mensagem-sucesso" role="status">
+                Senha alterada com sucesso.
+            </p>
+        {% endif %}
+
+        {% if erro %}
+            <p class="mensagem-erro" role="alert">
+                {{ erro }}
+            </p>
+        {% endif %}
+
+        <form method="POST" action="/minha-senha/">
+            <div>
+                <label for="senha_atual">Senha Atual:</label>
+                <input
+                    type="password"
+                    id="senha_atual"
+                    name="senha_atual"
+                    required
+                    autocomplete="current-password"
+                >
+            </div>
+
+            <div>
+                <label for="nova_senha">Nova Senha:</label>
+                <input
+                    type="password"
+                    id="nova_senha"
+                    name="nova_senha"
+                    required
+                    autocomplete="new-password"
+                >
+                <small>
+                    Mínimo de 8 caracteres, incluindo letras,
+                    números e caracteres especiais.
+                </small>
+            </div>
+
+            <div>
+                <label for="confirmacao_senha">
+                    Confirmação da Nova Senha:
+                </label>
+                <input
+                    type="password"
+                    id="confirmacao_senha"
+                    name="confirmacao_senha"
+                    required
+                    autocomplete="new-password"
+                >
+            </div>
+
+            <button type="submit">Confirmar alteração</button>
+        </form>
+
+        <a href="/inicio/">Voltar à página inicial</a>
+    </main>
+</body>
+</html>

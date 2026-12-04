@@ -1,0 +1,16 @@
+[project]
+name = "bvapp-gestao-pessoas-tdd"
+version = "0.1.0"
+description = "Aplicacao didatica Flask para desenvolver os testes do modulo Gestao de Pessoas e Controle de Acesso do BVApp usando TDD."
+requires-python = ">=3.12"
+dependencies = [
+    "Flask>=3.1,<4.0",
+]
+
+[dependency-groups]
+dev = [
+    "selenium>=4.25,<5.0",
+]
+
+[tool.uv]
+package = false

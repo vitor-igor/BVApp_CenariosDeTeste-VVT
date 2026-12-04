@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestão de usuários</title>
+</head>
+<body>
+    <main>
+        <h1>Gestão de usuários</h1>
+
+        {% with mensagens = get_flashed_messages(with_categories=true) %}
+            {% for categoria, mensagem in mensagens %}
+                <div class="mensagem-{{ categoria }}">{{ mensagem }}</div>
+            {% endfor %}
+        {% endwith %}
+
+        <a href="{{ url_for('usuarios.pagina_novo_usuario') }}">
+            Cadastrar usuário
+        </a>
+
+        <form method="GET" action="{{ url_for('usuarios.consultar_usuarios') }}">
+            <label for="q">Pesquisar por nome ou e-mail:</label>
+            <input type="search" id="q" name="q" value="{{ termo }}">
+
+            <label for="filtro-status">Status:</label>
+            <select id="filtro-status" name="status">
+                <option value="">Todos</option>
+                <option value="ATIVO" {% if status == "ATIVO" %}selected{% endif %}>Ativo</option>
+                <option value="INATIVO" {% if status == "INATIVO" %}selected{% endif %}>Inativo</option>
+            </select>
+
+            <label for="filtro-cooperado">Cooperado associado:</label>
+            <select id="filtro-cooperado" name="cooperado">
+                <option value="">Todos</option>
+                <option value="sim" {% if cooperado == "sim" %}selected{% endif %}>Sim</option>
+                <option value="nao" {% if cooperado == "nao" %}selected{% endif %}>Não</option>
+            </select>
+
+            <label for="filtro-perfil">Perfil associado:</label>
+            <select id="filtro-perfil" name="perfil">
+                <option value="">Todos</option>
+                {% for item in perfis %}
+                    <option value="{{ item.id }}" {% if perfil == item.id|string %}selected{% endif %}>{{ item.nome }}</option>
+                {% endfor %}
+            </select>
+
+            <label for="ordenar-por">Ordenar por:</label>
+            <select id="ordenar-por" name="ordenar_por">
+                <option value="">Ordem atual</option>
+                <option value="nome" {% if ordenar_por == "nome" %}selected{% endif %}>Nome</option>
+                <option value="email" {% if ordenar_por == "email" %}selected{% endif %}>E-mail</option>
+            </select>
+
+            <label for="ordem">Direção:</label>
+            <select id="ordem" name="ordem">
+                <option value="asc" {% if ordem == "asc" %}selected{% endif %}>Crescente</option>
+                <option value="desc" {% if ordem == "desc" %}selected{% endif %}>Decrescente</option>
+            </select>
+
+            <button type="submit">Pesquisar e filtrar</button>
+        </form>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Nome</th>
+                    <th>E-mail</th>
+                    <th>Status</th>
+                    <th>Perfis</th>
+                    <th>Ações</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for usuario in usuarios %}
+                    <tr data-usuario-id="{{ usuario.id }}">
+                        <td>{{ usuario.nome }}</td>
+                        <td>{{ usuario.email }}</td>
+                        <td>
+                            {% if usuario.status == "ATIVO" %}
+                                Ativo
+                            {% else %}
+                                Inativo
+                            {% endif %}
+                        </td>
+                        <td>{{ usuario.perfis | join(", ") }}</td>
+                        <td>
+                            <a
+                                href="{{ url_for('usuarios.editar_usuario', usuario_id=usuario.id) }}"
+                                data-acao="editar"
+                            >
+                                Editar
+                            </a>
+
+                            <a
+                                href="{{ url_for(
+                                    'usuarios.gerenciar_perfis_usuario',
+                                    usuario_id=usuario.id
+                                ) }}"
+                                data-acao="perfis"
+                            >
+                                Gerenciar perfis
+                            </a>
+
+                            <form
+                                method="POST"
+                                action="{{ url_for('usuarios.alterar_status', usuario_id=usuario.id) }}"
+                                data-acao="status"
+                            >
+                                <label for="status-{{ usuario.id }}">
+                                    Status:
+                                </label>
+                                <select
+                                    id="status-{{ usuario.id }}"
+                                    name="status"
+                                >
+                                    <option
+                                        value="ATIVO"
+                                        {% if usuario.status == "ATIVO" %}selected{% endif %}
+                                    >
+                                        Ativo
+                                    </option>
+                                    <option
+                                        value="INATIVO"
+                                        {% if usuario.status == "INATIVO" %}selected{% endif %}
+                                    >
+                                        Inativo
+                                    </option>
+                                </select>
+                                <button type="submit">Salvar status</button>
+                            </form>
+
+                            <form
+                                method="POST"
+                                action="{{ url_for('usuarios.excluir', usuario_id=usuario.id) }}"
+                                data-acao="excluir"
+                            >
+                                <button type="submit">Excluir</button>
+                            </form>
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr>
+                        <td colspan="5">Nenhum usuário encontrado.</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </main>
+</body>
+</html>

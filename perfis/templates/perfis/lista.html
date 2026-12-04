@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestão de perfis</title>
+</head>
+<body>
+    <main>
+        <h1>Gestão de perfis de acesso</h1>
+
+        {% with mensagens = get_flashed_messages(with_categories=true) %}
+            {% for categoria, mensagem in mensagens %}
+                <div class="mensagem-{{ categoria }}">{{ mensagem }}</div>
+            {% endfor %}
+        {% endwith %}
+
+        <a href="{{ url_for('perfis.novo_perfil') }}">
+            Cadastrar perfil
+        </a>
+
+        <form method="GET" action="{{ url_for('perfis.consultar_perfis') }}">
+            <label for="q">Pesquisar perfil:</label>
+            <input
+                type="search"
+                id="q"
+                name="q"
+                value="{{ termo }}"
+            >
+            <button type="submit">Pesquisar</button>
+        </form>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Nome</th>
+                    <th>Descrição</th>
+                    <th>Status</th>
+                    <th>Ações</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for perfil in perfis %}
+                    <tr data-perfil-id="{{ perfil.id }}">
+                        <td>{{ perfil.nome }}</td>
+                        <td>{{ perfil.descricao }}</td>
+                        <td>
+                            {% if perfil.status == "ATIVO" %}
+                                Ativo
+                            {% else %}
+                                Inativo
+                            {% endif %}
+                        </td>
+                        <td>
+                            <a
+                                href="{{ url_for('perfis.editar_perfil', perfil_id=perfil.id) }}"
+                                data-acao="editar"
+                            >
+                                Editar
+                            </a>
+
+                            <a
+                                href="{{ url_for(
+                                    'perfis.configurar_funcionalidades',
+                                    perfil_id=perfil.id
+                                ) }}"
+                                data-acao="funcionalidades"
+                            >
+                                Configurar funcionalidades
+                            </a>
+
+                            <form
+                                method="POST"
+                                action="{{ url_for('perfis.excluir_perfil_rota', perfil_id=perfil.id) }}"
+                                data-acao="excluir"
+                            >
+                                <button type="submit">Excluir</button>
+                            </form>
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr>
+                        <td colspan="4">Nenhum perfil encontrado.</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </main>
+</body>
+</html>

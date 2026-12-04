@@ -1,0 +1,14 @@
+[
+    {
+        "id": "func-a",
+        "nome": "Funcionalidade A"
+    },
+    {
+        "id": "func-b",
+        "nome": "Funcionalidade B"
+    },
+    {
+        "id": "func-c",
+        "nome": "Funcionalidade C"
+    }
+]

@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Editar perfil</title>
+</head>
+<body>
+    <main>
+        <h1>Editar perfil</h1>
+
+        {% if erro %}
+            <div class="mensagem-erro">{{ erro }}</div>
+        {% endif %}
+
+        <form method="POST">
+            <div>
+                <label for="nome">Nome:</label>
+                <input
+                    type="text"
+                    id="nome"
+                    name="nome"
+                    minlength="3"
+                    maxlength="100"
+                    value="{{ request.form.get('nome', perfil.nome) }}"
+                    required
+                >
+            </div>
+
+            <div>
+                <label for="descricao">Descrição:</label>
+                <textarea
+                    id="descricao"
+                    name="descricao"
+                    minlength="5"
+                    maxlength="500"
+                    required
+                >{{ request.form.get('descricao', perfil.descricao) }}</textarea>
+            </div>
+
+            <div>
+                <label for="status">Status:</label>
+                <select id="status" name="status">
+                    <option value="ATIVO"
+                        {% if perfil.status == "ATIVO" %}selected{% endif %}>
+                        Ativo
+                    </option>
+                    <option value="INATIVO"
+                        {% if perfil.status == "INATIVO" %}selected{% endif %}>
+                        Inativo
+                    </option>
+                </select>
+            </div>
+
+            <button type="submit">Salvar alterações</button>
+        </form>
+
+        <a href="{{ url_for('perfis.consultar_perfis') }}">
+            Voltar à consulta
+        </a>
+    </main>
+</body>
+</html>

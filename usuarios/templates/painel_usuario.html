@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meu painel - BVApp</title>
+</head>
+<body>
+
+    <header>
+        <h1>Meu painel</h1>
+
+        <div>
+            <p>{{ usuario.nome }}</p>
+            <p>{{ usuario.email }}</p>
+        </div>
+    </header>
+
+    <aside>
+        <nav>
+            <ul>
+                <li><a href="/inicio/">Início</a></li>
+                <li><a href="/painel/">Meu painel</a></li>
+                <li><a href="/meus-dados/">Meus dados</a></li>
+                <li><a href="/minha-senha/">Alterar senha</a></li>
+                <li><a href="/perfil/ativo/">Alterar perfil</a></li>
+                <li><a href="/logout/">Sair</a></li>
+            </ul>
+        </nav>
+    </aside>
+
+    <main>
+        <section>
+            <h2>Identificação</h2>
+            <p>Nome: {{ usuario.nome }}</p>
+            <p>E-mail: {{ usuario.email }}</p>
+            <p>Perfil ativo: {{ perfil_ativo.nome }}</p>
+        </section>
+
+        {% if tipo_painel == "administrativo" %}
+            <section>
+                <h2>Perfis associados à conta</h2>
+
+                <ul>
+                    {% for nome in nomes_perfis %}
+                        <li>{{ nome }}</li>
+                    {% endfor %}
+                </ul>
+            </section>
+        {% endif %}
+
+        {% if tipo_painel == "cooperado" and cooperado %}
+            <section>
+                <h2>Dados do Cooperado</h2>
+
+                <h3>Informações pessoais</h3>
+                <p>Nome: {{ cooperado.nome }}</p>
+                <p>CPF: {{ cooperado.cpf }}</p>
+                <p>Data de nascimento: {{ cooperado.data_nascimento }}</p>
+
+                <h3>Contato</h3>
+                <p>E-mail: {{ cooperado.email }}</p>
+                <p>Telefone: {{ cooperado.telefone }}</p>
+
+                <h3>Endereço</h3>
+
+                {% if cooperado.endereco is mapping %}
+                    <p>Logradouro: {{ cooperado.endereco.logradouro }}</p>
+                    <p>Número: {{ cooperado.endereco.numero }}</p>
+                    <p>Bairro: {{ cooperado.endereco.bairro }}</p>
+                    <p>Cidade: {{ cooperado.endereco.cidade }}</p>
+                    <p>Estado: {{ cooperado.endereco.estado }}</p>
+                    <p>CEP: {{ cooperado.endereco.cep }}</p>
+                {% else %}
+                    <p>{{ cooperado.endereco }}</p>
+                {% endif %}
+
+                <h3>Cargo</h3>
+                <p>{{ cooperado.cargo }}</p>
+
+                <h3>Usinas associadas</h3>
+
+                {% if cooperado.usinas %}
+                    <ul>
+                        {% for usina in cooperado.usinas %}
+                            <li>
+                                {{ usina.nome or usina.name }}
+                                {% if usina.localizacao %}
+                                    - {{ usina.localizacao }}
+                                {% endif %}
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <p>Nenhuma usina associada.</p>
+                {% endif %}
+
+                <h3>Unidades consumidoras</h3>
+
+                {% if cooperado.unidades_consumidoras %}
+                    <ul>
+                        {% for unidade in cooperado.unidades_consumidoras %}
+                            <li>
+                                {{ unidade.nome }}
+                                {% if unidade.numero_unidade_consumidora %}
+                                    - {{ unidade.numero_unidade_consumidora }}
+                                {% endif %}
+                                {% if unidade.endereco %}
+                                    - {{ unidade.endereco }}
+                                {% endif %}
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <p>Nenhuma unidade consumidora associada.</p>
+                {% endif %}
+            </section>
+        {% endif %}
+    </main>
+
+</body>
+</html>

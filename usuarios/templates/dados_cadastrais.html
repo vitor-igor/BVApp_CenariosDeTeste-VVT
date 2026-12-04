@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meus dados - BVApp</title>
+</head>
+<body>
+    <main>
+        <h1>Meus dados cadastrais</h1>
+
+        {% if sucesso %}
+            <p class="mensagem-sucesso" role="status">
+                Dados cadastrais atualizados com sucesso.
+            </p>
+        {% endif %}
+
+        {% if erro %}
+            <p class="mensagem-erro" role="alert">
+                {{ erro }}
+            </p>
+        {% endif %}
+
+        <form method="POST" action="/meus-dados/">
+            <div>
+                <label for="nome">Nome:</label>
+                <input
+                    type="text"
+                    id="nome"
+                    name="nome"
+                    value="{{ nome_formulario }}"
+                    required
+                >
+            </div>
+
+            <div>
+                <label for="email">E-mail:</label>
+                <input
+                    type="email"
+                    id="email"
+                    name="email"
+                    value="{{ email_formulario }}"
+                    required
+                >
+            </div>
+
+            {% if not possui_cooperado %}
+                <div>
+                    <label for="cpf">CPF do cooperado (opcional):</label>
+                    <input
+                        type="text"
+                        id="cpf"
+                        name="cpf"
+                        placeholder="Digite o CPF para associar sua conta"
+                        maxlength="14"
+                    >
+                    <small>
+                        Informe o CPF somente se desejar associar sua conta
+                        a um cooperado ainda não vinculado.
+                    </small>
+                </div>
+            {% else %}
+                <p>
+                    Conta associada ao cooperado:
+                    <strong>{{ cooperado.nome }}</strong>
+                </p>
+                <p>
+                    A associação existente não pode ser substituída
+                    por esta funcionalidade.
+                </p>
+            {% endif %}
+
+            <button type="submit">Salvar alterações</button>
+        </form>
+
+        <a href="/inicio/">Voltar à página inicial</a>
+    </main>
+</body>
+</html>

@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Alterar perfil ativo - BVApp</title>
+</head>
+<body>
+    <main>
+        <h1>Alterar perfil ativo</h1>
+
+        {% if erro %}
+            <p class="mensagem-erro" role="alert">
+                {{ erro }}
+            </p>
+        {% endif %}
+
+        <form method="POST" action="/perfil/ativo/">
+            <label for="perfil_id">Selecione o perfil:</label>
+
+            <select id="perfil_id" name="perfil_id" required>
+                {% for perfil in perfis %}
+                    <option
+                        value="{{ perfil.id }}"
+                        {% if perfil_atual|string == perfil.id|string %}
+                            selected
+                        {% endif %}
+                    >
+                        {{ perfil.nome }}
+                    </option>
+                {% endfor %}
+            </select>
+
+            <button type="submit">Confirmar troca</button>
+        </form>
+
+        <a href="/inicio/">Voltar à página inicial</a>
+    </main>
+</body>
+</html>

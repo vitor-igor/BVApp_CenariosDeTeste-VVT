@@ -1,63 +1,81 @@
-# BVApp — Cenários de Teste
+# BVApp — Gestão de pessoas e controle de acesso
 
-## Apresentação
+Aplicação didática Flask para implementar os requisitos RF02013–RF02033 e os cenários CT001–CT010 com testes internos e funcionais Selenium.
 
-Este repositório individual organiza a documentação dos cenários de teste funcionais do módulo **Gestão de Entidades** do BVApp, elaborados para a atividade de Engenharia de Testes.
+## Requisitos
 
-## Objetivo
+- Python 3.12 ou superior e [uv](https://docs.astral.sh/uv/).
+- Google Chrome instalado para os testes funcionais. Selenium Manager resolve o driver correspondente; isso pode exigir acesso à rede na primeira execução.
 
-Documentar comportamentos funcionais que poderão ser aproveitados em etapas futuras de revisão, verificação, implementação e automação. Esta entrega não implementa nem executa essas verificações.
+## Configuração e execução
 
-## Catálogo de cenários
+Instale as dependências:
 
-| ID | Cenário | Requisito relacionado | Arquivo |
-|---|---|---|---|
-| CT001 | Gerenciar usuários (CRUD) | RF02025 | `functional_tests/usuarios/CT001_gestao_usuarios.py` |
-| CT002 | Gerenciar perfis de acesso (CRUD) | RF02013 | `functional_tests/perfis/CT002_gestao_perfis.py` |
-| CT003 | Definir funcionalidades disponíveis por perfil | RF02014 | `functional_tests/perfis/CT003_definir_funcionalidades_perfil.py` |
-| CT004 | Gerenciar perfis associados a uma conta | RF02026 | `functional_tests/usuarios/CT004_perfis_associados_conta.py` |
-| CT005 | Atualizar os próprios dados cadastrais | RF02027 | `functional_tests/usuarios/CT005_atualizar_proprios_dados.py` |
-| CT006 | Alterar a própria senha | RF02028 | `functional_tests/usuarios/CT006_alterar_propria_senha.py` |
-| CT007 | Realizar login | RF02031 e RF02025 | `functional_tests/autenticacao/CT007_login.py` |
-| CT008 | Alterar o perfil ativo durante a sessão | RF02032 | `functional_tests/autenticacao/CT008_alteracao_perfil_ativo.py` |
-| CT009 | Encerrar a sessão (logout) | RF02033 | `functional_tests/autenticacao/CT009_logout.py` |
-| CT010 | Visualizar o próprio painel de usuário | RF02029 | `functional_tests/paineis/CT010_painel_usuario.py` |
-| CT011 | Visualizar a página Overview | RF02030 | `functional_tests/paineis/CT011_overview.py` |
-
-## Estrutura de diretórios
-
-```text
-BVApp_CenariosDeTeste-VVT/
-├── README.md
-├── functional_tests/
-│   ├── README.md
-│   ├── perfis/
-│   │   ├── CT002-gestao-perfis.md
-│   │   └── CT003-definir-funcionalidades-perfil.md
-│   ├── usuarios/
-│   │   ├── CT001-gestao-usuarios.md
-│   │   ├── CT004-perfis-associados-conta.md
-│   │   ├── CT005-atualizar-proprios-dados.md
-│   │   └── CT006-alterar-propria-senha.md
-│   ├── autenticacao/
-│   │   ├── CT007-login.md
-│   │   ├── CT008-alteracao-perfil-ativo.md
-│   │   └── CT009-logout.md
-│   └── paineis/
-│       ├── CT010-painel-usuario.md
-└── docs/
-    ├── mapeamento-versao-anterior.md
-    └── pontos-de-atencao.md
+```bash
+uv sync
 ```
 
-## Organização dos cenários
+Defina `SECRET_KEY` no ambiente antes de iniciar o servidor. Gere um valor local imprevisível e exporte-o, por exemplo, com Python:
 
-Cada arquivo apresenta identificador e título, objetivo, requisito relacionado, ator, pré-condições, fluxo principal, fluxos alternativos, regras de negócio, dados e resultados esperados e autoria.
+```bash
+python -c 'import secrets; print(secrets.token_urlsafe(32))'
+export SECRET_KEY='<valor-gerado>'
+uv run python run.py
+```
 
-Nos cenários CRUD, as quatro operações são descritas em um mesmo fluxo, sem dividir cadastro, consulta, atualização e exclusão em cenários separados. Quando o requisito não define um comportamento, a documentação registra o ponto para esclarecimento em vez de inventar uma regra.
+A aplicação fica disponível em `http://127.0.0.1:5000/login/`. O segredo não tem valor padrão e a aplicação falha na inicialização se ele não estiver configurado. O modo de depuração é controlado explicitamente por `FLASK_DEBUG`.
 
-## Autoria
+## Primeiro administrador
 
-**Autor:** Vitor Igor  
-**Curso:** Engenharia de Software  
-**Instituição:** IFPB — Campus João Pessoa
+Os arquivos `database/usuarios.json` e `database/perfis.json` podem começar vazios. Inicialize a primeira conta somente em um terminal local:
+
+```bash
+uv run python -m config.bootstrap
+```
+
+O comando solicita nome, e-mail e senha sem ecoar a senha, aplica as validações e o hash usados pela aplicação, e se recusa a criar outra conta quando já existe um Administrador do sistema. Ele não é executado ao iniciar o servidor e não existe rota pública para criar administradores. Guarde uma cópia segura dos dados persistidos.
+
+## Persistência e autorização
+
+O diretório oficial de persistência é `database/`; os arquivos JSON são `usuarios.json`, `perfis.json` e `funcionalidades.json`. Os testes usam diretórios temporários e não gravam nos arquivos locais do projeto.
+
+As operações de gestão de usuários (RF02025) e de perfis associados a uma conta (RF02026) permitem Administrador do sistema e Gestor. Gestão de perfis (RF02013) e configuração de funcionalidades de perfis (RF02014) permitem Administrador do sistema, conforme os cenários. Os demais perfis não recebem privilégios administrativos. Cada usuário só acessa ou altera os próprios dados e painel, conforme RF02027–RF02029. As sessões também são invalidadas após alteração dos perfis associados.
+
+O catálogo atual contém `func-a`, `func-b` e `func-c`, sem associação documentada a operações administrativas. O código não inventa essa associação; os controles acima vêm diretamente dos requisitos e cenários citados.
+
+## Testes
+
+Suíte interna:
+
+```bash
+uv run python -m unittest discover -s autenticacao -v
+uv run python -m unittest discover -s config -v
+uv run python -m unittest discover -s perfis -v
+uv run python -m unittest discover -s usuarios -v
+```
+
+Suíte funcional Selenium completa:
+
+```bash
+uv run python -m unittest discover -s functional_tests -v
+```
+
+Os testes funcionais iniciam servidores Flask em loopback e abrem Chrome. A suíte pode levar alguns minutos. Para executar todos os testes em uma única descoberta:
+
+```bash
+uv run python -m unittest discover -v
+```
+
+## Estrutura
+
+- `config/`: fábrica Flask, configurações e bootstrap local.
+- `autenticacao/`, `usuarios/`, `perfis/`: rotas, serviços, persistência e testes unitários.
+- `functional_tests/`: jornadas de navegador Selenium.
+- `scenarios/`: especificações narrativas CT001–CT010.
+- `database/`: dados persistentes locais.
+
+As especificações CT001–CT010 permanecem em `scenarios/`; o RF02030 não tem cenário individual no material fornecido.
+
+## Identificação acadêmica
+
+**Autor:** Vitor Igor · **Curso:** Engenharia de Software · **Instituição:** IFPB — Campus João Pessoa
