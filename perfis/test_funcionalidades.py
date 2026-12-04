@@ -48,9 +48,9 @@ class FuncionalidadesPerfilTest(unittest.TestCase):
         }])
 
         self._salvar(self.arquivo_funcionalidades, [
-            {"id": "rf02013-gestao-perfis", "nome": "Funcionalidade A"},
-            {"id": "rf02014-configurar-funcionalidades", "nome": "Funcionalidade B"},
-            {"id": "rf02025-gestao-usuarios", "nome": "Funcionalidade C"},
+            {"id": "rf02013-gestao-perfis", "nome": "Funcionalidade A", "descricao": "Administrar perfis de acesso.", "requisito": "RF02013"},
+            {"id": "rf02014-configurar-funcionalidades", "nome": "Funcionalidade B", "descricao": "Configurar funcionalidades por perfil.", "requisito": "RF02014"},
+            {"id": "rf02025-gestao-usuarios", "nome": "Funcionalidade C", "descricao": "Cadastrar e administrar contas de usuário.", "requisito": "RF02025"},
         ])
 
         self.app = create_app({
@@ -95,20 +95,21 @@ class FuncionalidadesPerfilTest(unittest.TestCase):
 
         html = resposta.get_data(as_text=True)
 
-        for funcionalidade in ("rf02013-gestao-perfis", "rf02014-configurar-funcionalidades", "rf02025-gestao-usuarios"):
-            self.assertIn(
-                f'value="{funcionalidade}"',
-                html,
-            )
-
-        self.assertRegex(
-            html,
-            r'<option[^>]*value="rf02013-gestao-perfis"[^>]*selected',
-        )
-        self.assertRegex(
-            html,
-            r'<option[^>]*value="rf02014-configurar-funcionalidades"[^>]*selected',
-        )
+        self.assertIn("PERFIL_TESTE_VVT", html)
+        self.assertIn('id="funcionalidades"', html)
+        for feature_id, name, description, requirement in (
+            ("rf02013-gestao-perfis", "Funcionalidade A", "Administrar perfis de acesso.", "RF02013"),
+            ("rf02014-configurar-funcionalidades", "Funcionalidade B", "Configurar funcionalidades por perfil.", "RF02014"),
+            ("rf02025-gestao-usuarios", "Funcionalidade C", "Cadastrar e administrar contas de usuário.", "RF02025"),
+        ):
+            self.assertIn(f'value="{feature_id}"', html)
+            self.assertIn(name, html)
+            self.assertIn(description, html)
+            self.assertIn(requirement, html)
+        self.assertRegex(html, r'<input[^>]*name="funcionalidades"[^>]*value="rf02013-gestao-perfis"[^>]*checked')
+        self.assertRegex(html, r'<input[^>]*name="funcionalidades"[^>]*value="rf02014-configurar-funcionalidades"[^>]*checked')
+        self.assertIn("Já vinculada", html)
+        self.assertIn("Disponível", html)
 
     def test_salvar_e_substituir_selecao_integralmente(self):
         # Cenário: CT003 - Definir funcionalidades disponíveis por perfil.

@@ -7,7 +7,7 @@ from threading import Thread
 from selenium import webdriver
 from selenium.webdriver.chrome.options import Options as ChromeOptions
 from selenium.webdriver.common.by import By
-from selenium.webdriver.support.ui import Select, WebDriverWait
+from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
 from werkzeug.serving import make_server
 
@@ -63,9 +63,9 @@ class FuncionalidadesPerfilFuncionalTest(unittest.TestCase):
         }
 
         funcionalidades = [
-            {"id": "rf02013-gestao-perfis", "nome": "Funcionalidade A"},
-            {"id": "rf02014-configurar-funcionalidades", "nome": "Funcionalidade B"},
-            {"id": "rf02025-gestao-usuarios", "nome": "Funcionalidade C"},
+            {"id": "rf02013-gestao-perfis", "nome": "Funcionalidade A", "descricao": "Administrar perfis de acesso.", "requisito": "RF02013"},
+            {"id": "rf02014-configurar-funcionalidades", "nome": "Funcionalidade B", "descricao": "Configurar funcionalidades por perfil.", "requisito": "RF02014"},
+            {"id": "rf02025-gestao-usuarios", "nome": "Funcionalidade C", "descricao": "Cadastrar e administrar contas de usuário.", "requisito": "RF02025"},
         ]
 
         (self.data_dir / "perfis.json").write_text(
@@ -165,23 +165,11 @@ class FuncionalidadesPerfilFuncionalTest(unittest.TestCase):
 
         link.click()
 
-        # Verifica a seleção inicial A+B.
-        seletor = Select(
-            WebDriverWait(
-                self.navegador,
-                5,
-            ).until(
-                lambda navegador: navegador.find_element(
-                    By.NAME,
-                    "funcionalidades",
-                )
-            )
-        )
+        self.assertEqual(self.navegador.find_element(By.TAG_NAME, "h1").text, "Configuração de funcionalidades")
+        self.assertIn("PERFIL_TESTE_VVT", self.navegador.find_element(By.TAG_NAME, "body").text)
 
-        selecionados = [
-            opcao.get_attribute("value")
-            for opcao in seletor.all_selected_options
-        ]
+        # Verifica a seleção inicial A+B por meio dos cartões de catálogo.
+        selecionados = self._selecionados()
 
         self.assertEqual(
             selecionados,
@@ -207,22 +195,7 @@ class FuncionalidadesPerfilFuncionalTest(unittest.TestCase):
         # Reabre a configuração para confirmar a persistência.
         self.navegador.get(url_configuracao)
 
-        seletor = Select(
-            WebDriverWait(
-                self.navegador,
-                5,
-            ).until(
-                lambda navegador: navegador.find_element(
-                    By.NAME,
-                    "funcionalidades",
-                )
-            )
-        )
-
-        selecionados = [
-            opcao.get_attribute("value")
-            for opcao in seletor.all_selected_options
-        ]
+        selecionados = self._selecionados()
 
         self.assertEqual(
             selecionados,
@@ -230,9 +203,8 @@ class FuncionalidadesPerfilFuncionalTest(unittest.TestCase):
         )
 
         # Segunda configuração: substituir A+B por B+C.
-        seletor.deselect_all()
-        seletor.select_by_value("rf02014-configurar-funcionalidades")
-        seletor.select_by_value("rf02025-gestao-usuarios")
+        self._checkbox("rf02013-gestao-perfis").click()
+        self._checkbox("rf02025-gestao-usuarios").click()
 
         self.navegador.find_element(
             By.CSS_SELECTOR,
@@ -253,22 +225,7 @@ class FuncionalidadesPerfilFuncionalTest(unittest.TestCase):
         # A navegação explícita evita reutilizar elementos antigos do DOM.
         self.navegador.get(url_configuracao)
 
-        seletor = Select(
-            WebDriverWait(
-                self.navegador,
-                5,
-            ).until(
-                lambda navegador: navegador.find_element(
-                    By.NAME,
-                    "funcionalidades",
-                )
-            )
-        )
-
-        selecionados = [
-            opcao.get_attribute("value")
-            for opcao in seletor.all_selected_options
-        ]
+        selecionados = self._selecionados()
 
         self.assertEqual(
             selecionados,
@@ -291,6 +248,65 @@ class FuncionalidadesPerfilFuncionalTest(unittest.TestCase):
             "rf02013-gestao-perfis",
             perfis[0]["funcionalidades"],
         )
+
+    def test_catalogo_e_resumo_mostram_estado_atual_e_alteracoes_pendentes(self):
+        self._abrir_configuracao()
+        texto = self.navegador.find_element(By.TAG_NAME, "body").text
+        self.assertIn("Configuração de funcionalidades", texto)
+        self.assertIn("PERFIL_TESTE_VVT", texto)
+        self.assertIn("Funcionalidade A", texto)
+        self.assertIn("Funcionalidade B", texto)
+        self.assertIn("Funcionalidade C", texto)
+        self.assertIn("Administrar perfis de acesso.", texto)
+        self.assertIn("Cadastrar e administrar contas de usuário.", texto)
+
+        self.assertEqual(self._estado("rf02013-gestao-perfis"), "Já vinculada")
+        self.assertEqual(self._estado("rf02014-configurar-funcionalidades"), "Já vinculada")
+        self.assertEqual(self._estado("rf02025-gestao-usuarios"), "Disponível")
+        self.assertEqual(self._resumo("current"), "2")
+        self.assertEqual(self._resumo("selected"), "2")
+        self.assertEqual(self._resumo("removed"), "0")
+
+        self._checkbox("rf02025-gestao-usuarios").click()
+        self.assertEqual(self._estado("rf02025-gestao-usuarios"), "Será adicionada")
+        self.assertEqual(self._resumo("selected"), "3")
+
+        self._checkbox("rf02013-gestao-perfis").click()
+        self.assertEqual(self._estado("rf02013-gestao-perfis"), "Será removida")
+        self.assertEqual(self._estado("rf02014-configurar-funcionalidades"), "Já vinculada")
+        self.assertEqual(self._resumo("current"), "2")
+        self.assertEqual(self._resumo("selected"), "2")
+        self.assertEqual(self._resumo("removed"), "1")
+        self.assertIn("Ainda não salvas", self.navegador.find_element(By.TAG_NAME, "body").text)
+
+    def _abrir_configuracao(self):
+        self.navegador.get(f"{self.url_base}/perfis/")
+        linha = self.navegador.find_element(By.CSS_SELECTOR, 'tr[data-perfil-id="perfil-teste"]')
+        linha.find_element(By.CSS_SELECTOR, 'a[data-acao="funcionalidades"]').click()
+        WebDriverWait(self.navegador, 5).until(
+            lambda navegador: navegador.find_element(By.CSS_SELECTOR, "fieldset#funcionalidades")
+        )
+
+    def _checkbox(self, feature_id):
+        return self.navegador.find_element(
+            By.CSS_SELECTOR,
+            f'input[name="funcionalidades"][value="{feature_id}"]',
+        )
+
+    def _selecionados(self):
+        return [
+            item.get_attribute("value")
+            for item in self.navegador.find_elements(By.CSS_SELECTOR, 'input[name="funcionalidades"]:checked')
+        ]
+
+    def _estado(self, feature_id):
+        return self.navegador.find_element(
+            By.CSS_SELECTOR,
+            f'[data-feature-id="{feature_id}"] [data-feature-status]',
+        ).text
+
+    def _resumo(self, key):
+        return self.navegador.find_element(By.CSS_SELECTOR, f'[data-summary="{key}"]').text
 
 
 if __name__ == "__main__":
