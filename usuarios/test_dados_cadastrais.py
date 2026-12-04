@@ -225,6 +225,41 @@ class DadosCadastraisTest(unittest.TestCase):
         self.assertNotIn("cooperado_id", usuario)
         self.assertNotIn("cpf", usuario)
 
+    def test_atualizar_proprios_dados_ignora_id_de_usuario_enviado_pelo_cliente(self):
+        # CT005 — identidade da conta vem da sessão, nunca do formulário.
+        usuarios_antes = self._ler_json("usuarios.json")
+        usuario_b_antes = next(
+            usuario for usuario in usuarios_antes if usuario["id"] == "usuario-2"
+        )
+
+        with self.client.session_transaction() as sessao:
+            self.assertEqual(sessao.get("usuario_id"), "usuario-1")
+
+        resposta = self.client.post(
+            "/meus-dados/",
+            data={
+                "nome": "Conta A Atualizada",
+                "email": "conta.a.atualizada@example.com",
+                "usuario_id": "usuario-2",
+            },
+            follow_redirects=True,
+        )
+
+        self.assertEqual(resposta.status_code, 200)
+        self.assertIn("mensagem-sucesso", resposta.get_data(as_text=True))
+
+        usuarios_depois = self._ler_json("usuarios.json")
+        usuario_a_depois = next(
+            usuario for usuario in usuarios_depois if usuario["id"] == "usuario-1"
+        )
+        usuario_b_depois = next(
+            usuario for usuario in usuarios_depois if usuario["id"] == "usuario-2"
+        )
+
+        self.assertEqual(usuario_a_depois["nome"], "Conta A Atualizada")
+        self.assertEqual(usuario_a_depois["email"], "conta.a.atualizada@example.com")
+        self.assertEqual(usuario_b_depois, usuario_b_antes)
+
     def test_recusar_campos_obrigatorios_vazios_e_email_duplicado(self):
         # CT005 — A2:
         # O sistema recusa nome/e-mail vazios e e-mail de outra conta.
