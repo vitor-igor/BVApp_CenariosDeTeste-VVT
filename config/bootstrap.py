@@ -12,6 +12,15 @@ from config.settings import Config
 
 ADMINISTRATOR_ROLE = "Administrador do sistema"
 ADMINISTRATOR_DESCRIPTION = "Perfil inicial de administração do BVApp."
+ADMINISTRATOR_FEATURES = [
+    "rf02025-gestao-usuarios",
+    "rf02026-perfis-associados",
+    "rf02013-gestao-perfis",
+    "rf02014-configurar-funcionalidades",
+    "rf02027-meus-dados",
+    "rf02028-alterar-senha",
+    "rf02029-meu-painel",
+]
 
 
 class BootstrapError(ValueError):
@@ -126,6 +135,13 @@ def bootstrap_admin(nome, email, senha, confirmacao, data_dir=None):
                     if _normalizar(perfil.get("nome"))
                     == _normalizar(ADMINISTRATOR_ROLE)
                 )
+
+            perfil_admin["funcionalidades"] = list(ADMINISTRATOR_FEATURES)
+            perfis_com_admin = [
+                perfil_admin if str(perfil.get("id")) == str(perfil_admin["id"]) else perfil
+                for perfil in perfis_repository.listar()
+            ]
+            perfis_repository.salvar(perfis_com_admin)
 
             sucesso, mensagem = usuarios_services.cadastrar_usuario({
                 "nome": nome,

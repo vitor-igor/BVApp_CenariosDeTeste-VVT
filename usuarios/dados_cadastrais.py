@@ -14,6 +14,8 @@ from flask import (
     url_for,
 )
 
+from autenticacao.authorization import exigir_perfis
+
 
 dados_cadastrais_bp = Blueprint(
     "dados_cadastrais",
@@ -203,6 +205,7 @@ def _renderizar_formulario(usuario, cooperado, erro=None, dados=None):
 
 
 @dados_cadastrais_bp.route("/meus-dados/", methods=["GET", "POST"])
+@exigir_perfis(funcionalidade="rf02027-meus-dados")
 def atualizar_proprios_dados():
     """
     Permite ao usuário atualizar nome, e-mail e associação opcional.

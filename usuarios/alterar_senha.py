@@ -13,6 +13,8 @@ from flask import (
     url_for,
 )
 
+from autenticacao.authorization import exigir_perfis
+
 from werkzeug.security import (
     check_password_hash,
     generate_password_hash,
@@ -146,6 +148,7 @@ def _renderizar_formulario(erro=None):
 
 
 @alterar_senha_bp.route("/minha-senha/", methods=["GET", "POST"])
+@exigir_perfis(funcionalidade="rf02028-alterar-senha")
 def alterar_propria_senha():
     """
     Permite ao usuário alterar a própria senha.

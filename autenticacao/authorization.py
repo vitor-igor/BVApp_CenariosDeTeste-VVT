@@ -15,8 +15,8 @@ def _normalizar_papel(nome):
     )
 
 
-def exigir_perfis(*nomes_perfis):
-    """Valida usuário, sessão, perfil ativo e papel permitido para a rota."""
+def exigir_perfis(*nomes_perfis, funcionalidade=None):
+    """Valida contexto da sessão, papel elegível e funcionalidade ativa."""
     papeis_permitidos = {_normalizar_papel(nome) for nome in nomes_perfis}
 
     def decorar(funcao):
@@ -42,7 +42,17 @@ def exigir_perfis(*nomes_perfis):
             papel_ativo = _normalizar_papel(
                 contexto["perfil"].get("nome")
             )
-            if papel_ativo not in papeis_permitidos:
+            if papeis_permitidos and papel_ativo not in papeis_permitidos:
+                abort(403)
+
+            funcionalidades = contexto["perfil"].get("funcionalidades", [])
+            if not isinstance(funcionalidades, list):
+                abort(403)
+            funcionalidades = {
+                str(item.get("id")) if isinstance(item, dict) else str(item)
+                for item in funcionalidades
+            }
+            if funcionalidade and funcionalidade not in funcionalidades:
                 abort(403)
 
             return funcao(*args, **kwargs)

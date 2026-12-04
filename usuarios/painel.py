@@ -11,6 +11,8 @@ painel_bp = Blueprint(
     template_folder="templates",
 )
 
+from autenticacao.authorization import exigir_perfis
+
 
 def _ler_registros(nome_arquivo):
     """Lê um arquivo JSON da pasta de dados da aplicação."""
@@ -118,6 +120,7 @@ def _buscar_cooperado(usuario, cooperados):
 
 
 @painel_bp.route("/painel/", methods=["GET"])
+@exigir_perfis(funcionalidade="rf02029-meu-painel")
 def painel():
     usuario_id = session.get("usuario_id")
     perfil_id = session.get("perfil_ativo")

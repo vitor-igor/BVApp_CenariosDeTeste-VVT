@@ -1,14 +1,44 @@
 [
     {
-        "id": "func-a",
-        "nome": "Funcionalidade A"
+        "id": "rf02025-gestao-usuarios",
+        "nome": "Gestão de usuários",
+        "descricao": "Cadastrar, consultar, atualizar e administrar contas de usuário.",
+        "requisito": "RF02025"
     },
     {
-        "id": "func-b",
-        "nome": "Funcionalidade B"
+        "id": "rf02026-perfis-associados",
+        "nome": "Gerenciar perfis associados a uma conta",
+        "descricao": "Associar e substituir os perfis vinculados a uma conta.",
+        "requisito": "RF02026"
     },
     {
-        "id": "func-c",
-        "nome": "Funcionalidade C"
+        "id": "rf02013-gestao-perfis",
+        "nome": "Gestão de perfis",
+        "descricao": "Cadastrar, consultar, atualizar e excluir perfis.",
+        "requisito": "RF02013"
+    },
+    {
+        "id": "rf02014-configurar-funcionalidades",
+        "nome": "Configurar funcionalidades dos perfis",
+        "descricao": "Definir as funcionalidades disponíveis para cada perfil.",
+        "requisito": "RF02014"
+    },
+    {
+        "id": "rf02027-meus-dados",
+        "nome": "Atualizar próprios dados cadastrais",
+        "descricao": "Consultar e atualizar os dados cadastrais da própria conta.",
+        "requisito": "RF02027"
+    },
+    {
+        "id": "rf02028-alterar-senha",
+        "nome": "Alterar a própria senha",
+        "descricao": "Atualizar a senha da própria conta.",
+        "requisito": "RF02028"
+    },
+    {
+        "id": "rf02029-meu-painel",
+        "nome": "Visualizar próprio painel",
+        "descricao": "Acessar o painel associado à própria conta.",
+        "requisito": "RF02029"
     }
 ]

@@ -4,6 +4,7 @@ from flask import (
     redirect,
     render_template,
     request,
+    session,
     url_for,
 )
 
@@ -13,7 +14,7 @@ from autenticacao.authorization import exigir_perfis
 
 
 @usuarios_bp.route("/novo/", methods=["GET", "POST"])
-@exigir_perfis("Administrador do sistema", "Gestor")
+@exigir_perfis("Administrador do sistema", "Gestor", funcionalidade="rf02025-gestao-usuarios")
 def pagina_novo_usuario():
     perfis = services.listar_perfis_ativos()
 
@@ -50,7 +51,7 @@ def pagina_novo_usuario():
 
 
 @usuarios_bp.get("/")
-@exigir_perfis("Administrador do sistema", "Gestor")
+@exigir_perfis("Administrador do sistema", "Gestor", funcionalidade="rf02025-gestao-usuarios")
 def consultar_usuarios():
     termo = request.args.get("q", "")
     status = request.args.get("status", "")
@@ -81,7 +82,7 @@ def consultar_usuarios():
 
 
 @usuarios_bp.route("/<usuario_id>/editar/", methods=["GET", "POST"])
-@exigir_perfis("Administrador do sistema", "Gestor")
+@exigir_perfis("Administrador do sistema", "Gestor", funcionalidade="rf02025-gestao-usuarios")
 def editar_usuario(usuario_id):
     usuario = services.obter_usuario(usuario_id)
 
@@ -117,7 +118,7 @@ def editar_usuario(usuario_id):
 
 
 @usuarios_bp.post("/<usuario_id>/status/")
-@exigir_perfis("Administrador do sistema", "Gestor")
+@exigir_perfis("Administrador do sistema", "Gestor", funcionalidade="rf02025-gestao-usuarios")
 def alterar_status(usuario_id):
     status = request.form.get("status", "")
     sucesso, mensagem = services.alterar_status_usuario(
@@ -133,7 +134,7 @@ def alterar_status(usuario_id):
 
 
 @usuarios_bp.post("/<usuario_id>/excluir/")
-@exigir_perfis("Administrador do sistema", "Gestor")
+@exigir_perfis("Administrador do sistema", "Gestor", funcionalidade="rf02025-gestao-usuarios")
 def excluir(usuario_id):
     sucesso, mensagem = services.excluir_usuario(usuario_id)
 
@@ -145,7 +146,7 @@ def excluir(usuario_id):
 
 
 @usuarios_bp.route("/<usuario_id>/perfis/", methods=["GET", "POST"])
-@exigir_perfis("Administrador do sistema", "Gestor")
+@exigir_perfis("Administrador do sistema", "Gestor", funcionalidade="rf02026-perfis-associados")
 def gerenciar_perfis_usuario(usuario_id):
     usuario = services.obter_usuario(usuario_id)
 
@@ -156,6 +157,21 @@ def gerenciar_perfis_usuario(usuario_id):
 
     if request.method == "POST":
         selecionados = request.form.getlist("perfis")
+        perfil_ativo = next(
+            (p for p in services.listar_perfis_ativos()
+             if str(p.get("id")) == str(session.get("perfil_ativo"))),
+            None,
+        )
+        if (
+            perfil_ativo
+            and perfil_ativo.get("nome", "").strip().casefold() == "gestor"
+            and any(
+                p.get("nome", "").strip().casefold() == "administrador do sistema"
+                and str(p.get("id")) in {str(value) for value in selecionados}
+                for p in perfis
+            )
+        ):
+            abort(403)
 
         try:
             sucesso, mensagem = services.substituir_perfis_usuario(

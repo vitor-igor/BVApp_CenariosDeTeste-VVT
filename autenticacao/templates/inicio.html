@@ -12,10 +12,15 @@
         <section>
             <h2>Bem-vindo(a), {{ usuario.nome }}!</h2>
             <p>Perfil ativo: {{ perfil.nome }}</p>
-            <a href="/meus-dados/">Meus dados</a>
-            <a href="/painel/">Meu painel</a>
+            {% set ids = funcionalidades | map(attribute='id') | list %}
+            {% if 'rf02027-meus-dados' in ids %}<a href="/meus-dados/">Meus dados</a>{% endif %}
+            {% if 'rf02029-meu-painel' in ids %}<a href="/painel/">Meu painel</a>{% endif %}
             <a href="/perfil/ativo/">Alterar perfil</a>
-            <a href="/minha-senha/">Alterar senha</a>
+            {% if 'rf02028-alterar-senha' in ids %}<a href="/minha-senha/">Alterar senha</a>{% endif %}
+            {% if 'rf02025-gestao-usuarios' in ids %}<a href="/usuarios/">Gestão de usuários</a>{% endif %}
+            {% if 'rf02026-perfis-associados' in ids %}<a href="/usuarios/">Perfis associados</a>{% endif %}
+            {% if 'rf02013-gestao-perfis' in ids %}<a href="/perfis/">Gestão de perfis</a>{% endif %}
+            {% if 'rf02014-configurar-funcionalidades' in ids %}<a href="/perfis/">Configurar funcionalidades</a>{% endif %}
             <a href="/logout/">Sair</a>
         </section>
 

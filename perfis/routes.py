@@ -13,7 +13,7 @@ from autenticacao.authorization import exigir_perfis
 
 
 @perfis_bp.route("/novo/", methods=["GET", "POST"])
-@exigir_perfis("Administrador do sistema")
+@exigir_perfis("Administrador do sistema", funcionalidade="rf02013-gestao-perfis")
 def novo_perfil():
     if request.method == "POST":
         dados = {
@@ -40,7 +40,7 @@ def novo_perfil():
 
 
 @perfis_bp.get("/")
-@exigir_perfis("Administrador do sistema")
+@exigir_perfis("Administrador do sistema", funcionalidade="rf02013-gestao-perfis")
 def consultar_perfis():
     termo = request.args.get("q", "")
     perfis = services.pesquisar_perfis(termo)
@@ -53,7 +53,7 @@ def consultar_perfis():
 
 
 @perfis_bp.route("/<perfil_id>/editar/", methods=["GET", "POST"])
-@exigir_perfis("Administrador do sistema")
+@exigir_perfis("Administrador do sistema", funcionalidade="rf02013-gestao-perfis")
 def editar_perfil(perfil_id):
     perfil = services.obter_perfil(perfil_id)
 
@@ -93,7 +93,7 @@ def editar_perfil(perfil_id):
 
 
 @perfis_bp.post("/<perfil_id>/excluir/")
-@exigir_perfis("Administrador do sistema")
+@exigir_perfis("Administrador do sistema", funcionalidade="rf02013-gestao-perfis")
 def excluir_perfil_rota(perfil_id):
     sucesso, mensagem = services.excluir_perfil(perfil_id)
 
@@ -110,7 +110,7 @@ def excluir_perfil_rota(perfil_id):
     "/<perfil_id>/funcionalidades/",
     methods=["GET", "POST"],
 )
-@exigir_perfis("Administrador do sistema")
+@exigir_perfis("Administrador do sistema", funcionalidade="rf02014-configurar-funcionalidades")
 def configurar_funcionalidades(perfil_id):
     configuracao = services.obter_configuracao_funcionalidades(
         perfil_id
