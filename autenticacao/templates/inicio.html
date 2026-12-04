@@ -20,8 +20,8 @@
             {% if 'rf02028-alterar-senha' in ids %}<a href="/minha-senha/">Alterar senha</a>{% endif %}
             {% if 'rf02025-gestao-usuarios' in ids %}<a href="/usuarios/">Gestão de usuários</a>{% endif %}
             {% if 'rf02026-perfis-associados' in ids %}<a href="/usuarios/">Perfis associados</a>{% endif %}
-            {% if 'rf02013-gestao-perfis' in ids %}<a href="/perfis/">Gestão de perfis</a>{% endif %}
-            {% if 'rf02014-configurar-funcionalidades' in ids %}<a href="/perfis/">Configurar funcionalidades</a>{% endif %}
+            {% if 'rf02013-gestao-perfis' in ids %}<a href="{{ url_for('perfis.consultar_perfis') }}">Gestão de perfis</a>{% endif %}
+            {% if 'rf02014-configurar-funcionalidades' in ids %}<a href="{{ url_for('perfis.selecionar_perfil_funcionalidades') }}">Configurar funcionalidades</a>{% endif %}
             <a href="/logout/">Sair</a>
         </section>
 

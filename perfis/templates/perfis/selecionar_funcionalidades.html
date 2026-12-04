@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Selecionar perfil - BVApp</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+</head>
+<body>
+    <main class="feature-profile-selection">
+        <p class="feature-eyebrow">Gestão de perfis</p>
+        <h1>Selecionar perfil</h1>
+        <p class="feature-page-description">
+            Escolha o perfil para consultar e atualizar as funcionalidades associadas.
+        </p>
+
+        <div class="table-scroll">
+            <table class="feature-profile-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Perfil</th>
+                        <th scope="col">Status</th>
+                        <th scope="col">Funcionalidades associadas</th>
+                        <th scope="col">Ação</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for perfil in perfis %}
+                        <tr data-perfil-id="{{ perfil.id }}">
+                            <td class="feature-profile-name-cell">
+                                <strong>{{ perfil.nome }}</strong>
+                                {% if perfil.descricao %}<small>{{ perfil.descricao }}</small>{% endif %}
+                            </td>
+                            <td>
+                                <span class="profile-status-label {% if perfil.status == 'ATIVO' %}is-active{% else %}is-inactive{% endif %}">
+                                    {{ "Ativo" if perfil.status == "ATIVO" else "Inativo" }}
+                                </span>
+                            </td>
+                            <td>
+                                {{ perfil.funcionalidades | length if perfil.funcionalidades is defined else 0 }}
+                            </td>
+                            <td>
+                                <a
+                                    class="feature-profile-action"
+                                    href="{{ url_for('perfis.configurar_funcionalidades', perfil_id=perfil.id) }}"
+                                    data-acao="funcionalidades"
+                                    data-perfil-id="{{ perfil.id }}"
+                                >
+                                    Configurar funcionalidades
+                                </a>
+                            </td>
+                        </tr>
+                    {% else %}
+                        <tr><td colspan="4">Nenhum perfil cadastrado.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <div class="feature-form-actions">
+            <a href="{{ url_for('perfis.consultar_perfis') }}">Voltar à gestão de perfis</a>
+        </div>
+    </main>
+</body>
+</html>

@@ -106,6 +106,18 @@ def excluir_perfil_rota(perfil_id):
     return redirect(url_for("perfis.consultar_perfis"))
 
 
+@perfis_bp.get("/configurar-funcionalidades/")
+@exigir_perfis(
+    "Administrador do sistema",
+    funcionalidade="rf02014-configurar-funcionalidades",
+)
+def selecionar_perfil_funcionalidades():
+    return render_template(
+        "perfis/selecionar_funcionalidades.html",
+        perfis=services.listar_perfis(),
+    )
+
+
 @perfis_bp.route(
     "/<perfil_id>/funcionalidades/",
     methods=["GET", "POST"],
