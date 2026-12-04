@@ -14,8 +14,8 @@ dev = [
 ]
 
 [tool.pytest.ini_options]
-testpaths = ["tests/unit"]
-python_files = ["test_*.py"]
+testpaths = ["autenticacao", "config", "functional_tests", "perfis", "tests", "usuarios"]
+python_files = ["test_*.py", "tests.py"]
 pythonpath = ["."]
 
 [tool.uv]
