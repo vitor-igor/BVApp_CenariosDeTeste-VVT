@@ -156,15 +156,15 @@ class FuncionalidadesPerfilTest(unittest.TestCase):
 
         self.assertRegex(
             html,
-            r'<option[^>]*value="rf02014-configurar-funcionalidades"[^>]*selected',
+            r'<input[^>]*name="funcionalidades"[^>]*value="rf02014-configurar-funcionalidades"[^>]*checked',
         )
         self.assertRegex(
             html,
-            r'<option[^>]*value="rf02025-gestao-usuarios"[^>]*selected',
+            r'<input[^>]*name="funcionalidades"[^>]*value="rf02025-gestao-usuarios"[^>]*checked',
         )
         self.assertNotRegex(
             html,
-            r'<option[^>]*value="rf02013-gestao-perfis"[^>]*selected',
+            r'<input[^>]*name="funcionalidades"[^>]*value="rf02013-gestao-perfis"[^>]*checked',
         )
 
     def test_recusar_funcionalidade_inexistente(self):

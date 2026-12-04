@@ -3,61 +3,177 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Funcionalidades do perfil</title>
+    <title>Configuração de funcionalidades - BVApp</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
 </head>
 <body>
-    <main>
-        <h1>Funcionalidades do perfil</h1>
-
-        <p>Perfil: {{ perfil.nome }}</p>
+    <main class="feature-configuration">
+        <header class="feature-page-heading">
+            <p class="feature-eyebrow">Gestão de perfis</p>
+            <h1>Configuração de funcionalidades</h1>
+            <p class="feature-profile-name">Perfil em configuração: <strong>{{ perfil.nome }}</strong></p>
+            <p class="feature-page-description">
+                Marque as funcionalidades que este perfil deve ter. Ao salvar, a lista será substituída pelas opções marcadas.
+            </p>
+            <p class="feature-current-total">
+                <strong>{{ selecionadas | length }}</strong>
+                funcionalidade(s) atualmente vinculada(s) a este perfil
+            </p>
+        </header>
 
         {% with mensagens = get_flashed_messages(with_categories=true) %}
             {% for categoria, mensagem in mensagens %}
-                <div class="mensagem-{{ categoria }}">
-                    {{ mensagem }}
-                </div>
+                <div class="mensagem-{{ categoria }}" role="status">{{ mensagem }}</div>
             {% endfor %}
         {% endwith %}
 
         {% if erro %}
-            <div class="mensagem-erro">{{ erro }}</div>
+            <div class="mensagem-erro" role="alert">{{ erro }}</div>
         {% endif %}
 
+        <section class="feature-selection-summary" aria-label="Resumo das alterações" aria-live="polite">
+            <div class="feature-summary-item">
+                <span class="feature-summary-count" data-summary="current">{{ selecionadas | length }}</span>
+                <span class="feature-summary-label">Atualmente vinculadas</span>
+            </div>
+            <div class="feature-summary-item">
+                <span class="feature-summary-count" data-summary="selected">{{ selecionadas | length }}</span>
+                <span class="feature-summary-label">Marcadas para manter ou adicionar</span>
+            </div>
+            <div class="feature-summary-item feature-summary-add">
+                <span class="feature-summary-count" data-summary="added">0</span>
+                <span class="feature-summary-label">Serão adicionadas</span>
+            </div>
+            <div class="feature-summary-item feature-summary-remove">
+                <span class="feature-summary-count" data-summary="removed">0</span>
+                <span class="feature-summary-label">Serão removidas</span>
+            </div>
+            <p class="feature-unsaved-note" data-unsaved-note>
+                As alterações ainda não foram salvas. A configuração efetiva só muda depois de salvar.
+            </p>
+        </section>
+
         <form
+            class="feature-configuration-form"
             method="POST"
-            action="{{ url_for(
-                'perfis.configurar_funcionalidades',
-                perfil_id=perfil.id
-            ) }}"
+            action="{{ url_for('perfis.configurar_funcionalidades', perfil_id=perfil.id) }}"
         >
-            <label for="funcionalidades">
-                Funcionalidades disponíveis:
-            </label>
+            <fieldset class="feature-fieldset" id="funcionalidades" aria-describedby="feature-selection-help">
+                <legend>Catálogo de funcionalidades</legend>
+                <p id="feature-selection-help" class="feature-selection-help">
+                    O estado de cada cartão mostra se a funcionalidade já está vinculada ou se a seleção atual vai alterá-la.
+                </p>
 
-            <select
-                id="funcionalidades"
-                name="funcionalidades"
-                multiple
-            >
-                {% for funcionalidade in funcionalidades %}
-                    {% set funcionalidade_id = funcionalidade.id|string %}
+                <div class="feature-grid">
+                    {% for funcionalidade in funcionalidades %}
+                        {% set funcionalidade_id = funcionalidade.id | string %}
+                        {% set atualmente_vinculada = funcionalidade_id in selecionadas %}
+                        <label
+                            class="feature-card {% if atualmente_vinculada %}is-current{% else %}is-available{% endif %}"
+                            data-feature-id="{{ funcionalidade_id }}"
+                            data-current="{{ 'true' if atualmente_vinculada else 'false' }}"
+                        >
+                            <span class="feature-card-heading">
+                                <input
+                                    id="funcionalidade-{{ funcionalidade_id }}"
+                                    type="checkbox"
+                                    name="funcionalidades"
+                                    value="{{ funcionalidade_id }}"
+                                    data-initial-selected="{{ 'true' if atualmente_vinculada else 'false' }}"
+                                    {% if atualmente_vinculada %}checked{% endif %}
+                                >
+                                <span class="feature-name">{{ funcionalidade.nome }}</span>
+                            </span>
 
-                    <option
-                        value="{{ funcionalidade_id }}"
-                        {% if funcionalidade_id in selecionadas %}selected{% endif %}
-                    >
-                        {{ funcionalidade.nome }}
-                    </option>
-                {% endfor %}
-            </select>
+                            {% if funcionalidade.descricao %}
+                                <span class="feature-description">{{ funcionalidade.descricao }}</span>
+                            {% endif %}
 
-            <button type="submit">Salvar configuração</button>
+                            {% if funcionalidade.requisito %}
+                                <span class="feature-requirement">{{ funcionalidade.requisito }}</span>
+                            {% endif %}
+
+                            <span class="feature-status" data-feature-status data-state="{% if atualmente_vinculada %}current{% else %}available{% endif %}">
+                                <span class="feature-status-icon" aria-hidden="true">{% if atualmente_vinculada %}✓{% else %}○{% endif %}</span>
+                                <span data-status-text>{% if atualmente_vinculada %}Já vinculada{% else %}Disponível{% endif %}</span>
+                            </span>
+                        </label>
+                    {% else %}
+                        <p class="feature-empty-state">Não há funcionalidades cadastradas no catálogo.</p>
+                    {% endfor %}
+                </div>
+            </fieldset>
+
+            <div class="feature-form-actions">
+                <button type="submit">Salvar alterações</button>
+                <a href="{{ url_for('perfis.consultar_perfis') }}">Voltar à gestão de perfis</a>
+            </div>
         </form>
-
-        <a href="{{ url_for('perfis.consultar_perfis') }}">
-            Voltar à gestão de perfis
-        </a>
     </main>
+
+    <script>
+        (() => {
+            const page = document.querySelector(".feature-configuration");
+            if (!page) return;
+
+            const checkboxes = [...page.querySelectorAll('input[name="funcionalidades"]')];
+            const summary = key => page.querySelector(`[data-summary="${key}"]`);
+
+            function updateFeatureSelection() {
+                let current = 0;
+                let selected = 0;
+                let added = 0;
+                let removed = 0;
+
+                checkboxes.forEach(checkbox => {
+                    const wasSelected = checkbox.dataset.initialSelected === "true";
+                    const card = checkbox.closest("[data-feature-id]");
+                    let state;
+
+                    if (wasSelected) current += 1;
+                    if (checkbox.checked) selected += 1;
+
+                    if (wasSelected && !checkbox.checked) {
+                        state = "removed";
+                        removed += 1;
+                    } else if (!wasSelected && checkbox.checked) {
+                        state = "added";
+                        added += 1;
+                    } else if (wasSelected) {
+                        state = "current";
+                    } else {
+                        state = "available";
+                    }
+
+                    card.dataset.state = state;
+                    card.classList.toggle("is-current", state === "current");
+                    card.classList.toggle("is-available", state === "available");
+                    card.classList.toggle("is-added", state === "added");
+                    card.classList.toggle("is-removed", state === "removed");
+
+                    const status = card.querySelector("[data-feature-status]");
+                    const statusText = status.querySelector("[data-status-text]");
+                    const statusIcon = status.querySelector(".feature-status-icon");
+                    const labels = {
+                        current: ["Já vinculada", "✓"],
+                        available: ["Disponível", "○"],
+                        added: ["Será adicionada", "+"],
+                        removed: ["Será removida", "−"],
+                    };
+                    status.dataset.state = state;
+                    statusText.textContent = labels[state][0];
+                    statusIcon.textContent = labels[state][1];
+                });
+
+                summary("current").textContent = current;
+                summary("selected").textContent = selected;
+                summary("added").textContent = added;
+                summary("removed").textContent = removed;
+            }
+
+            checkboxes.forEach(checkbox => checkbox.addEventListener("change", updateFeatureSelection));
+            updateFeatureSelection();
+        })();
+    </script>
 </body>
 </html>

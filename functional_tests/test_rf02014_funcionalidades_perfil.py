@@ -277,7 +277,7 @@ class FuncionalidadesPerfilFuncionalTest(unittest.TestCase):
         self.assertEqual(self._resumo("current"), "2")
         self.assertEqual(self._resumo("selected"), "2")
         self.assertEqual(self._resumo("removed"), "1")
-        self.assertIn("Ainda não salvas", self.navegador.find_element(By.TAG_NAME, "body").text)
+        self.assertIn("As alterações ainda não foram salvas", self.navegador.find_element(By.TAG_NAME, "body").text)
 
     def _abrir_configuracao(self):
         self.navegador.get(f"{self.url_base}/perfis/")
@@ -300,10 +300,11 @@ class FuncionalidadesPerfilFuncionalTest(unittest.TestCase):
         ]
 
     def _estado(self, feature_id):
-        return self.navegador.find_element(
+        status = self.navegador.find_element(
             By.CSS_SELECTOR,
             f'[data-feature-id="{feature_id}"] [data-feature-status]',
-        ).text
+        )
+        return status.find_element(By.CSS_SELECTOR, "[data-status-text]").text
 
     def _resumo(self, key):
         return self.navegador.find_element(By.CSS_SELECTOR, f'[data-summary="{key}"]').text
